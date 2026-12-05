@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="TesterBlazor/wwwroot/src/memito_inverted.ico" width="150" height="150">
+  <img src="TesterBlazor/wwwroot/favicon.png" width="150" height="150">
 </p>
 
 # Aplicación .NET con demostración de herramientas genéricas
@@ -7,7 +7,7 @@
 [_En progreso_] Bienvenidos a este repositorio personal. 👋🏻 </br>
 A medida que se avance en el código y se agreguen funcionalidades finalizadas se irá agregando contenido en este README.
 
-Ir al [sitio MemitoSoftware](https://www.memitosoftware.com) para ver lo último publicado.
+Ir al [sitio MemitoSoftware](https://www.memitosoftware.com.uy) para ver lo último publicado.
 
 ---
 

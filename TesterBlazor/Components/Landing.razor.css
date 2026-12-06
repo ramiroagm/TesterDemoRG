@@ -52,17 +52,10 @@
 }
 
 .ms-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     width: 38px;
     height: 38px;
-    border-radius: 9px;
-    background: var(--ms-ink);
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.95rem;
-    letter-spacing: 0.5px;
+    flex-shrink: 0;
 }
 
 .ms-links {

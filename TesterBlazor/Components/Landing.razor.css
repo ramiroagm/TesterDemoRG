@@ -192,6 +192,10 @@
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 
+.ms-grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
 .ms-card {
     display: block;
     background: #fff;
@@ -289,11 +293,102 @@
     color: var(--ms-muted);
 }
 
-/* Contacto */
-.ms-contact {
-    background: var(--ms-bg-alt);
+.ms-founder .ms-link {
+    display: block;
+    margin-top: 10px;
 }
 
+.ms-project-logo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ms-ink);
+    color: #fff;
+    font-size: 1.7rem;
+}
+
+/* Experiencia */
+.ms-cv {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 48px;
+}
+
+.ms-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 22px;
+    border-left: 2px solid var(--ms-border);
+}
+
+.ms-timeline li {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.ms-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -29px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ms-accent);
+}
+
+.ms-timeline strong {
+    color: var(--ms-ink);
+}
+
+.ms-when {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--ms-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ms-skills {
+    background: #fff;
+    border: 1px solid var(--ms-border);
+    border-radius: 12px;
+    padding: 24px 26px;
+}
+
+.ms-skills h3 {
+    color: var(--ms-ink);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.ms-skills p {
+    margin: 0 0 14px;
+}
+
+.ms-skills p:last-child {
+    margin-bottom: 0;
+}
+
+.ms-cv .ms-actions {
+    margin-top: 22px;
+}
+
+.ms-btn-ghost-dark {
+    background: transparent;
+    color: var(--ms-ink) !important;
+    border: 2px solid var(--ms-ink);
+}
+
+.ms-btn-ghost-dark:hover {
+    background: var(--ms-ink);
+    border-color: var(--ms-ink);
+    color: #fff !important;
+}
+
+/* Contacto */
 .ms-contact-card p {
     word-break: break-word;
     color: var(--ms-ink);
@@ -324,6 +419,11 @@
     .ms-about {
         grid-template-columns: 1fr;
         gap: 24px;
+    }
+
+    .ms-cv {
+        grid-template-columns: 1fr;
+        gap: 32px;
     }
 
     .ms-links {

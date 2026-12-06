@@ -1,5 +1,4 @@
-﻿using Serilog.Core;
-using TesterProject.BusinessEntities.InfoCredito;
+﻿using TesterProject.BusinessEntities.InfoCredito;
 using TesterProject.BusinessLogic.Interfaces.InfoCredito;
 using TesterProject.DataAccess.InfoCredito;
 
@@ -28,8 +27,7 @@ namespace TesterProject.BusinessLogic.InfoCredito.Nucleos
                     }
                     else
                     {
-                        // TODO: dar log SERILOG y enviar mensaje hacia atrás.
-                        //Log.Error("Error al agregar personas al núcleo. Contador: {CountControl}, Personas: {PersonasCount}", countControl, nucleo.Personas.Count);
+                        Serilog.Log.Error("Error al agregar personas al núcleo. Contador: {CountControl}, Personas: {PersonasCount}", countControl, nucleo.Personas.Count);
                         retornoValido = false;
                     }
                 }
@@ -51,6 +49,11 @@ namespace TesterProject.BusinessLogic.InfoCredito.Nucleos
         public async Task<List<InfoCreditoNucleo>> ObtenerNucleos(int? idNucleo = null, int? documento = null)
         {
             return await NucleosDb.ObtenerNucleo(idNucleo, documento);
+        }
+
+        public async Task<bool> QuitarPersonaNucleo(int idNucleo, int documento)
+        {
+            return await NucleosDb.QuitarPersonaNucleo(idNucleo, documento);
         }
     }
 }

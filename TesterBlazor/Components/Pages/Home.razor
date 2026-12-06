@@ -1,4 +1,5 @@
 ﻿@inject IJSRuntime JSRuntime
+@inject ModoDatos Modo
 @page "/home"
 
 <PageTitle>Inicio aplicación de prueba</PageTitle>  
@@ -13,7 +14,7 @@
         <div class="card">  
             <div class="card-body d-flex justify-content-between align-items-center">  
                 <h5 class="card-title">Links y referencias sobre este proyecto:</h5>  
-                <a href="https://github.com/ramiroagm/WinFormTester" class="btn btn-outline-danger">Repositorio</a>  
+                <a href="https://github.com/ramiroagm/TesterDemoRG" class="btn btn-outline-danger">Repositorio</a>  
             </div>  
         </div>  
     </div>  
@@ -32,14 +33,33 @@
     </div>  
 </div>  
 
+<div class="card" style="margin-top:15px">
+    <div class="card-header">🧰 Herramientas disponibles</div>
+    <div class="card-body">
+        <p class="card-text">Para usarlas, <a href="/login">iniciá sesión</a> con un usuario de prueba: <code>testeo</code> o <code>beta</code>, contraseña <code>1234</code>.</p>
+        <ul class="mb-0">
+            <li><strong>Información de crédito:</strong> alta y búsqueda de personas, y armado de núcleos (familia, amigos, compañeros).</li>
+            <li><strong>Telegram:</strong> bot que responde con un menú, envía mensajes y guarda el historial.</li>
+            <li><strong>Spotify:</strong> búsqueda de artistas, canciones y álbumes en el catálogo público.</li>
+            <li><strong>Reporte de BUG:</strong> formulario con adjuntos para informar errores.</li>
+        </ul>
+        @if (Modo.EsDemo)
+        {
+            <p class="card-text text-muted mt-2 mb-0">
+                <small>Este sitio funciona en modo demostración: los datos se guardan en memoria, se comparten entre visitantes y se reinician periódicamente. No ingreses datos reales.</small>
+            </p>
+        }
+    </div>
+</div>
+
 <div class="card text-center" style="margin-top:15px">  
     <div class="card-header">  
         ⚠️ ¡Atención! ⚠️  
     </div>  
     <div class="card-body">  
         <h5 class="card-title">Leer antes de comenzar</h5>  
-        <p class="card-text">Por favor: dirigirse hacia el README o Instucciones para más especificaciones sobre este proyecto y usar por su propio riesgo.</p>  
-        <a href="https://github.com/ramiroagm/WinFormTester/blob/master/README.md" class="btn btn-danger">README</a>  
+        <p class="card-text">Por favor: dirigirse hacia el README o instrucciones para más especificaciones sobre este proyecto y usar por su propio riesgo.</p>  
+        <a href="https://github.com/ramiroagm/TesterDemoRG/blob/master/README.md" class="btn btn-danger">README</a>  
     </div>  
     <div class="card-footer text-body-secondary">  
         Por cualquier consulta, por favor, <a href="https://signal.me/#eu/o8Jiopihz2QrV5GCt232gsuEC7MDNyz3FnOeJR0xj-IeDz6FMDVBHIjNGzVD90ld" target="_blank">contactarse por chat (Signal)</a>  

@@ -3,19 +3,19 @@
 @inject IJSRuntime JSRuntime
 
 <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px; flex-grow: 1;">
-    <legend>Búsqueda de Nucleo</legend>
+    <legend>Búsqueda de núcleo</legend>
     <div class="d-flex align-items-center">
         <div class="form-floating flex-grow-1 me-3">
-            <input type="text" class="form-control" id="floatingInput" placeholder=""
+            <input type="text" class="form-control" id="buscarNucleoId" placeholder=""
             @bind="NucleoBusqueda"
             oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
-            <label for="floatingInput">Por Nucleo ID</label>
+            <label for="buscarNucleoId">Por número de núcleo</label>
         </div>
         <div class="form-floating flex-grow-1 me-3">
-            <input type="text" class="form-control" id="floatingInput" placeholder=""
+            <input type="text" class="form-control" id="buscarNucleoDocumento" placeholder=""
             @bind="PersonaBusqueda"
             oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
-            <label for="floatingInput">Por persona</label>
+            <label for="buscarNucleoDocumento">Por documento de persona</label>
         </div>
         <button type="button" class="btn btn-lg btn-outline-success" @onclick="BuscarNucleoAsync" disabled="@IsLoading">
             @if (IsLoading)
@@ -31,10 +31,10 @@
     </div>
 </fieldset>
 <fieldset style="border: 1px solid #ccc; padding: 10px; margin-left:10px; margin-bottom: 20px; border-radius: 10px; flex-grow: 1;">
-    <legend>O agregue un nuevo <strong>nucleo</strong>...</legend>
+    <legend>O agregue un nuevo <strong>núcleo</strong>...</legend>
     <div class="form-floating flex-grow-1 me-3">
         <div class="form-floating mb-3">
-            <select class="form-select"
+            <select class="form-select" id="relacionId"
             @bind="SelectedRelacionId" >
                 <option value="">Seleccione la relación...</option>
                 @foreach (var relacion in Relaciones)
@@ -44,58 +44,58 @@
             </select>
             <label for="relacionId">Tipo de relación</label>
         </div>
-        <button type="button" class="btn btn-lg btn-outline-dark" @onclick="NuevoNucleo">➕ Nuevo nucleo</button>
+        <button type="button" class="btn btn-lg btn-outline-dark" @onclick="NuevoNucleo">➕ Nuevo núcleo</button>
     </div>
 </fieldset>
 
-<TesterBlazor.Components.Pages.InfoCredito.Nucleos.Modales.ModalNuevoNucleo 
+<TesterBlazor.Components.Pages.InfoCredito.Nucleos.Modales.ModalNuevoNucleo
 @ref="ModalNuevoNucleoRef"
-TipoRelacion="@SelectedRelacionId" />
+TipoRelacion="@SelectedRelacionId"
+OnGuardado="OnNucleoCreado" />
 
 @code {
-    private int? TipoRelacion { get; set; }
+    /// <summary>Resultado que se entrega a la página para mostrar.</summary>
+    public record ResultadoBusqueda(List<InfoCreditoNucleo> Nucleos, string? Mensaje, bool EsError, int? NucleoId, int? Documento);
+
+    [Parameter] public EventCallback<ResultadoBusqueda> OnBusqueda { get; set; }
+    [Parameter] public EventCallback OnNucleoCreado { get; set; }
+
     private string? NucleoBusqueda { get; set; }
     private string? PersonaBusqueda { get; set; }
-    private int? nucleoId = null;
-    private int? documento = null;
 
     private TesterBlazor.Components.Pages.InfoCredito.Nucleos.Modales.ModalNuevoNucleo? ModalNuevoNucleoRef;
-    private TesterProject.BusinessEntities.InfoCredito.InfoCreditoNucleo? NucleoEncontrado { get; set; }
-    // private ModalResultadoBusquedaPersona? ModalResultadoBusquedaPersonaRef;
 
     private bool IsLoading { get; set; } = false;
 
     private async Task BuscarNucleoAsync()
     {
+        int? nucleoId = int.TryParse(NucleoBusqueda, out int n) ? n : null;
+        int? documento = int.TryParse(PersonaBusqueda, out int d) ? d : null;
+
+        if (nucleoId != null && documento != null)
+        {
+            await OnBusqueda.InvokeAsync(new ResultadoBusqueda([], "Buscá por un solo criterio: número de núcleo o documento.", true, null, null));
+            return;
+        }
+
+        if (nucleoId == null && documento == null)
+        {
+            await OnBusqueda.InvokeAsync(new ResultadoBusqueda([], "Ingresá un número de núcleo o un documento para buscar.", true, null, null));
+            return;
+        }
+
         IsLoading = true;
         try
         {
-            // Se busca por nucleo id o por persona
-            if (!string.IsNullOrWhiteSpace(NucleoBusqueda))
-            {
-                nucleoId = Convert.ToInt32(NucleoBusqueda);
-            }
-
-            if (!string.IsNullOrWhiteSpace(PersonaBusqueda))
-            {
-                documento = Convert.ToInt32(PersonaBusqueda);
-            }
-
-            if (documento != null && nucleoId != null)
-            {
-                // TODO: MODAL DE "DEBE BUSCAR SOLO POR UN ELEMENTO"
-            }
-            else if (documento == null && nucleoId == null)
-            {
-                // TODO: MODAL DE "FALTAN DATOS"
-            }
-
-            List<TesterProject.BusinessEntities.InfoCredito.InfoCreditoNucleo> NucleoEncontrado = await NucleosService.ObtenerNucleos(nucleoId, documento);
+            List<InfoCreditoNucleo> nucleos = await NucleosService.ObtenerNucleos(nucleoId, documento);
+            string? mensaje = nucleos.Count == 0
+                ? (documento != null ? $"El documento {documento} no pertenece a ningún núcleo. Podés crear uno nuevo." : $"No existe el núcleo {nucleoId}.")
+                : null;
+            await OnBusqueda.InvokeAsync(new ResultadoBusqueda(nucleos, mensaje, false, nucleoId, documento));
         }
         catch (Exception ex)
         {
-            NucleoEncontrado = null;
-            await InvokeAsync(StateHasChanged);
+            await OnBusqueda.InvokeAsync(new ResultadoBusqueda([], $"Error al buscar: {ex.Message}", true, null, null));
         }
         finally
         {
@@ -105,23 +105,15 @@ TipoRelacion="@SelectedRelacionId" />
 
     private async Task NuevoNucleo()
     {
-        await ModalNuevoNucleoRef?.ShowAsync();
+        if (ModalNuevoNucleoRef != null)
+        {
+            await ModalNuevoNucleoRef.ShowAsync();
+        }
     }
 
     private List<Relacion> Relaciones = new();
 
-    private int? selectedRelacionId;
-    private int? SelectedRelacionId
-    {
-        get => selectedRelacionId;
-        set
-        {
-            if (selectedRelacionId != value)
-            {
-                selectedRelacionId = value;
-            }
-        }
-    }
+    private int? SelectedRelacionId { get; set; }
 
     protected override async Task OnInitializedAsync()
     {

@@ -51,7 +51,9 @@ namespace TesterProject.BusinessLogic.Utils
                 {
                     if (file?.Imagen != null)
                     {
-                        string fileName = file.TextoImagen ?? $"{Guid.NewGuid()}";
+                        // Solo el nombre del archivo (sin carpetas) y con prefijo único: evita sobrescribir o escribir fuera de la carpeta.
+                        string nombreOriginal = Path.GetFileName(file.TextoImagen ?? string.Empty);
+                        string fileName = $"{Guid.NewGuid():N}_{(string.IsNullOrWhiteSpace(nombreOriginal) ? "adjunto" : nombreOriginal)}";
                         string filePath = Path.Combine(targetDirectory, fileName);
                         await File.WriteAllBytesAsync(filePath, file.Imagen);
                     }

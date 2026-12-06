@@ -6,7 +6,6 @@ namespace TesterProject.DataAccess.Utils
 {
     public class BugReport : DatabaseConnector
     {
-        private static readonly string _connectionString = ConnectionString;
 
         public static async Task<int> CrearBug(Bug reporte)
         {

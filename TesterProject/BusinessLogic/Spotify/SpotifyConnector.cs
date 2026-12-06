@@ -1,116 +1,78 @@
-﻿using System.Diagnostics;
-using System.Net;
-using System.Text;
 using SpotifyAPI.Web;
-using TesterProject.BusinessEntities.Utils;
-using TesterProject.BusinessLogic.PasswordManager;
+using TesterProject.BusinessLogic.Configuracion;
 
 namespace TesterProject.BusinessLogic.Spotify
 {
-    public class SpotifyConnector(string accessToken)
+    /// <summary>Resultado simplificado de una búsqueda en Spotify, listo para mostrar en pantalla.</summary>
+    public record SpotifyResultado(string Tipo, string Nombre, string Detalle, string? ImagenUrl, string? SpotifyUrl);
+
+    /// <summary>
+    /// Conector a la API pública de Spotify usando "Client Credentials" (no necesita que el visitante inicie sesión).
+    /// Las credenciales se leen de la configuración: Spotify:ClientId y Spotify:ClientSecret.
+    /// </summary>
+    public class SpotifyConnector
     {
-        private readonly SpotifyClient _spotifyClient = new(accessToken);
+        private readonly Lazy<SpotifyClient?> _cliente = new(CrearCliente);
 
-        public async Task CreatingConnectionInformation()
+        public static bool IsConfigured =>
+            SecretProvider.IsConfigured(SecretProvider.SpotifyClientIdKey, SecretProvider.SpotifyClientSecretKey);
+
+        /// <summary>Busca canciones, artistas y álbumes que coincidan con el texto.</summary>
+        public async Task<List<SpotifyResultado>> BuscarAsync(string texto, int limite = 5, CancellationToken cancellationToken = default)
         {
-            try
+            if (string.IsNullOrWhiteSpace(texto))
             {
-                string? clientId = await SecretManagerHelper.AccessSecretAsync(ConstantValues.G_ProjectId, ConstantValues.G_SpotifyClientId);
-                string? clientSecret = await SecretManagerHelper.AccessSecretAsync(ConstantValues.G_ProjectId, ConstantValues.G_SpotifyClientSecret);
-                SpotifyClientConfig? config = SpotifyClientConfig
-                    .CreateDefault()
-                    .WithAuthenticator(new ClientCredentialsAuthenticator(clientId, clientSecret));
-
-                SpotifyClient? spotify = new(config);
-
-                // ACÁ YA TENGO LA INFO
-                FullArtist? artist = await spotify.Artists.Get("");
+                return [];
             }
-            catch
+
+            SpotifyClient cliente = _cliente.Value ?? throw new InvalidOperationException("Spotify no está configurado en este servidor.");
+            SearchRequest pedido = new(SearchRequest.Types.Track | SearchRequest.Types.Artist | SearchRequest.Types.Album, texto.Trim())
             {
-                throw;
+                Limit = Math.Clamp(limite, 1, 10),
+                Market = "UY"
+            };
+
+            SearchResponse respuesta = await cliente.Search.Item(pedido, cancellationToken);
+            List<SpotifyResultado> resultados = [];
+
+            foreach (FullArtist artista in respuesta.Artists?.Items ?? [])
+            {
+                string generos = artista.Genres?.Count > 0 ? string.Join(", ", artista.Genres.Take(3)) : "Sin géneros";
+                resultados.Add(new SpotifyResultado("Artista", artista.Name, generos,
+                    artista.Images?.LastOrDefault()?.Url, artista.ExternalUrls?.GetValueOrDefault("spotify")));
             }
+
+            foreach (FullTrack cancion in respuesta.Tracks?.Items ?? [])
+            {
+                string artistas = string.Join(", ", cancion.Artists.Select(a => a.Name));
+                TimeSpan duracion = TimeSpan.FromMilliseconds(cancion.DurationMs);
+                resultados.Add(new SpotifyResultado("Canción", cancion.Name, $"{artistas} · {cancion.Album?.Name} · {duracion:m\\:ss}",
+                    cancion.Album?.Images?.LastOrDefault()?.Url, cancion.ExternalUrls?.GetValueOrDefault("spotify")));
+            }
+
+            foreach (SimpleAlbum album in respuesta.Albums?.Items ?? [])
+            {
+                string artistas = string.Join(", ", album.Artists.Select(a => a.Name));
+                resultados.Add(new SpotifyResultado("Álbum", album.Name, $"{artistas} · {album.ReleaseDate}",
+                    album.Images?.LastOrDefault()?.Url, album.ExternalUrls?.GetValueOrDefault("spotify")));
+            }
+
+            return resultados;
         }
 
-        public async Task CreatingConnectionPlayback()
+        private static SpotifyClient? CrearCliente()
         {
-            try
+            string? clientId = SecretProvider.Get(SecretProvider.SpotifyClientIdKey);
+            string? clientSecret = SecretProvider.Get(SecretProvider.SpotifyClientSecretKey);
+            if (clientId == null || clientSecret == null)
             {
-                string? clientId = await SecretManagerHelper.AccessSecretAsync(ConstantValues.G_ProjectId, ConstantValues.G_SpotifyClientId);
-                string? clientSecret = await SecretManagerHelper.AccessSecretAsync(ConstantValues.G_ProjectId, ConstantValues.G_SpotifyClientSecret);
-                string redirectUri = "http://127.0.0.1:5000/callback/";
-
-                LoginRequest loginRequest = new(new Uri(redirectUri), clientId ?? throw new Exception("No hay clientId"), LoginRequest.ResponseType.Code)
-                {
-                    Scope =
-                    [
-                            Scopes.UserReadPlaybackState,
-                            Scopes.UserModifyPlaybackState,
-                            Scopes.UserReadCurrentlyPlaying
-                    ]
-                };
-
-                Uri loginUri = loginRequest.ToUri();
-                Console.WriteLine("Abrí este enlace para autorizar la app:");
-                Console.WriteLine(loginUri);
-                _ = Process.Start(new ProcessStartInfo
-                {
-                    FileName = loginUri.ToString(),
-                    UseShellExecute = true
-                });
-
-                HttpListener http = new();
-                http.Prefixes.Add(redirectUri);
-                http.Start();
-
-                HttpListenerContext context = await http.GetContextAsync();
-                string? code = context.Request.QueryString["code"];
-
-                if (string.IsNullOrEmpty(code))
-                {
-                    throw new InvalidOperationException("Authorization code is missing or invalid.");
-                }
-
-                string responseString = "<html><body>Fin LOGIN</body></html>";
-                byte[] buffer = Encoding.UTF8.GetBytes(responseString);
-                context.Response.ContentLength64 = buffer.Length;
-                await context.Response.OutputStream.WriteAsync(buffer);
-                context.Response.OutputStream.Close();
-                http.Stop();
-
-                AuthorizationCodeTokenResponse tokenResponse = await new OAuthClient().RequestToken(
-                    new AuthorizationCodeTokenRequest(
-                        clientId,
-                        clientSecret,
-                        code,
-                        new Uri(redirectUri)
-                    )
-                );
-
-                SpotifyClientConfig config = SpotifyClientConfig.CreateDefault().WithToken(tokenResponse.AccessToken);
-                SpotifyClient spotify = new(config);
-
-                CurrentlyPlayingContext playback = await spotify.Player.GetCurrentPlayback();
-                if (playback?.Item is FullTrack track)
-                {
-                    // YA HAY REPRODUCCIÓN
-                }
-                else
-                {
-                    // PAUSADO O PARADO
-                }
+                return null;
             }
-            catch
-            {
-                throw;
-            }
-        }
 
-        public async Task<FullTrack> GetTrackAsync()
-        {
-            SpotifyClient spotify = new(accessToken);
-            FullTrack track = await spotify.Tracks.Get("1s6ux0lNiTziSrd7iUAADH");
-            return track;
+            SpotifyClientConfig config = SpotifyClientConfig
+                .CreateDefault()
+                .WithAuthenticator(new ClientCredentialsAuthenticator(clientId, clientSecret));
+            return new SpotifyClient(config);
         }
     }
 }

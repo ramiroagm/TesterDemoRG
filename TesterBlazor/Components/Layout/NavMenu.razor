@@ -37,15 +37,6 @@ else
                 </div>
             }
 
-            @if (GetAccess(BlazorConst.Instagram))
-            {
-                <div class="nav-item px-2">
-                    <NavLink class="nav-link" href="@BlazorConst.Instagram">
-                        <span class="bi bi-instagram-ico-figma" aria-hidden="true"></span> Instagram
-                    </NavLink>
-                </div>
-            }
-
             @if (GetAccess(BlazorConst.Spotify))
             {
                 <div class="nav-item px-2">
@@ -55,63 +46,56 @@ else
                 </div>
             }
 
-            @if (GetAccess(BlazorConst.AgregarCredito))
+            @if (GetAccess(BlazorConst.Personas) || GetAccess(BlazorConst.Nucleos))
             {
                 <div class="nav-item px-2">
                     <div class="nav-link dropdown-toggle" data-bs-toggle="collapse" data-bs-target="#submenuCredito" aria-expanded="false">
                         <span class="bi bi-folder-ico-figma" aria-hidden="true"></span>Información de crédito
                     </div>
                     <div id="submenuCredito" class="collapse">
-                        @if (GetAccess(BlazorConst.AgregarCredito))
+                        @if (GetAccess(BlazorConst.Personas))
                         {
                             <div class="nav-item px-3">
-                                <NavLink class="nav-link" href="infoCredito/personas">
+                                <NavLink class="nav-link" href="@BlazorConst.Personas">
                                     <span class="bi bi-new-pers-ico-figma" aria-hidden="true"></span>Personas
                                 </NavLink>
                             </div>
-                            <div class="nav-item px-3">
-                                <NavLink class="nav-link" href="infoCredito/nucleos">
-                                    <span class="bi bi-new-nucleo" aria-hidden="true"></span>Nucelo
-                                </NavLink>
-                            </div>
                         }
-                        @if (GetAccess(BlazorConst.AgregarCredito))
+                        @if (GetAccess(BlazorConst.Nucleos))
                         {
                             <div class="nav-item px-3">
-                                <NavLink class="nav-link" href="infoCredito/agregarCredito">
-                                    <span class="bi bi-new-credit-ico-figma" aria-hidden="true"></span>Nuevo crédito
+                                <NavLink class="nav-link" href="@BlazorConst.Nucleos">
+                                    <span class="bi bi-new-nucleo" aria-hidden="true"></span>Núcleos
                                 </NavLink>
-                            </div>
-                            <div class="nav-item px-3">
-                                <div class="nav-link dropdown-toggle" data-bs-toggle="collapse" data-bs-target="#submenuConfig" aria-expanded="false">
-                                    <span class="bi bi-config" aria-hidden="true"></span>Configuración
-                                </div>
-                                <div id="submenuConfig" class="collapse">
-                                    <NavLink class="nav-link px-4" href="infoCredito/configNucleo">
-                                        <span class="bi bi-new-config-nuc" aria-hidden="true"></span>Nucleo
-                                    </NavLink>
-                                    <NavLink class="nav-link px-4" href="infoCredito/configPersona">
-                                        <span class="bi bi-config-pers-ico-figma" aria-hidden="true"></span>Persona
-                                    </NavLink>
-                                </div>
                             </div>
                         }
                     </div>
                 </div>
             }
 
-            <div class="nav-item px-2">
-                <NavLink class="nav-link" href="bugreport">
-                    <span class="bi bi-bug-icon" aria-hidden="true"></span> Reporte de BUG
-                </NavLink>
-            </div>
-
-            @if (Session.UsuarioActual != null)
+            @if (GetAccess(BlazorConst.BugReport))
             {
                 <div class="nav-item px-2">
-                    <NavLink class="nav-link" @onclick="Logout">
-                        <span class="bi bi-new-lock-icon" aria-hidden="true"></span> Cerrar sesión
+                    <NavLink class="nav-link" href="@BlazorConst.BugReport">
+                        <span class="bi bi-bug-icon" aria-hidden="true"></span> Reporte de BUG
                     </NavLink>
+                </div>
+            }
+
+            @if (Session.UsuarioActual == null)
+            {
+                <div class="nav-item px-2">
+                    <NavLink class="nav-link" href="login">
+                        <span class="bi bi-new-lock-icon" aria-hidden="true"></span> Iniciar sesión
+                    </NavLink>
+                </div>
+            }
+            else
+            {
+                <div class="nav-item px-2">
+                    <a class="nav-link" href="" @onclick="Logout" @onclick:preventDefault>
+                        <span class="bi bi-new-lock-icon" aria-hidden="true"></span> Cerrar sesión
+                    </a>
                 </div>
             }
 
@@ -126,28 +110,17 @@ else
 
 
 @code {
-    private string? currentUrl;
-    private bool isLoading = false;
-    private bool _initialized;
     private bool _sessionInitialized = false;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
-        _initialized = true;
     }
 
+    // Al navegar se vuelve a dibujar el menú (por ejemplo, después de iniciar o cerrar sesión).
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        isLoading = true;
-        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
-        StateHasChanged();
-        Task.Delay(500).ContinueWith(_ =>
-        {
-            isLoading = false;
-            InvokeAsync(StateHasChanged);
-        });
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private bool GetAccess(string route)

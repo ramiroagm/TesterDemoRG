@@ -34,7 +34,19 @@ namespace TesterProject.BusinessLogic.Utils
             }
         }
 
-        public  List<int> GetRolesPermitidosParaPagina(string pageRoute)
+        public async Task<Usuario?> ObtenerUsuario(string userName)
+        {
+            AuthService authService = new();
+            Usuario? user = await authService.GetUsuario(userName);
+            if (user != null)
+            {
+                user.Roles = await authService.GetRolesByUsuarioId(user.Id);
+            }
+
+            return user;
+        }
+
+        public List<int> GetRolesPermitidosParaPagina(string pageRoute)
         {
             AuthService authService = new();
             try

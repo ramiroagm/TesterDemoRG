@@ -1,4 +1,7 @@
-var builder = WebApplication.CreateBuilder(args);
+﻿var builder = WebApplication.CreateBuilder(args);
+
+// Secretos y cadena de conexión desde la configuración (appsettings, user-secrets o variables de entorno).
+TesterProject.BusinessLogic.Configuracion.SecretProvider.Configure(key => builder.Configuration[key]);
 
 // Add services to the container.
 

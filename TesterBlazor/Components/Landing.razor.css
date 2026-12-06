@@ -116,6 +116,20 @@
     padding: 110px 0 120px;
 }
 
+.ms-hero-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+}
+
+.ms-hero-logo {
+    width: 260px;
+    height: 260px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.35));
+}
+
 .ms-eyebrow {
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -203,6 +217,24 @@
 
 .ms-card p {
     margin: 0;
+}
+
+.ms-project-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.ms-project-head h3 {
+    margin: 0;
+}
+
+.ms-project-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    flex-shrink: 0;
 }
 
 .ms-icon {
@@ -296,6 +328,10 @@
 
     .ms-links {
         gap: 14px;
+    }
+
+    .ms-hero-logo {
+        display: none;
     }
 
     .ms-hero {

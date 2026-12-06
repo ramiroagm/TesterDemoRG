@@ -6,7 +6,6 @@ namespace TesterProject.DataAccess.InfoCredito
 {
     public class PersonasDb : DatabaseConnector
     {
-        private static readonly string _connectionString = ConnectionString;
 
         public static async Task<int> CrearPersonaAsync(InfoCreditoPersona persona)
         {

@@ -1,6 +1,124 @@
-﻿@page "/spotify"
+@page "/spotify"
+
+@using TesterProject.BusinessLogic.Spotify
+@inject SpotifyConnector Spotify
+
 <DynamicAuthorize Ruta="spotify" />
+<PageTitle>Tester de Spotify</PageTitle>
+
+<h2> 🎵 Tester de Spotify</h2>
+
+<div class="input-group mb-3">
+    <strong>Búsqueda en el catálogo público de Spotify (artistas, canciones y álbumes) usando su API web.</strong>
+</div>
+
+@if (!SpotifyConnector.IsConfigured)
+{
+    <div class="alert alert-warning">
+        <strong>Spotify no está configurado en este servidor.</strong>
+        Creá una app gratuita en el <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">panel de desarrolladores de Spotify</a>
+        y definí <code>Spotify:ClientId</code> y <code>Spotify:ClientSecret</code> en la configuración
+        (o las variables de entorno <code>Spotify__ClientId</code> y <code>Spotify__ClientSecret</code>).
+    </div>
+}
+
+<fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px;">
+    <legend>Búsqueda</legend>
+    <form class="d-flex gap-2" @onsubmit="Buscar" @onsubmit:preventDefault>
+        <input class="form-control" type="text" placeholder="Ej.: Jaime Roos, No Te Va Gustar..." @bind="Texto" maxlength="100" />
+        <button type="submit" class="btn btn-success" disabled="@(Buscando || !SpotifyConnector.IsConfigured)">
+            @if (Buscando)
+            {
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span class="visually-hidden">Buscando...</span>
+            }
+            else
+            {
+                <span>Buscar</span>
+            }
+        </button>
+    </form>
+</fieldset>
+
+@if (!string.IsNullOrEmpty(Error))
+{
+    <div class="alert alert-danger">@Error</div>
+}
+
+@if (Resultados != null)
+{
+    @if (Resultados.Count == 0)
+    {
+        <div class="alert alert-info">No se encontraron resultados para "@TextoBuscado".</div>
+    }
+    else
+    {
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col"></th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Detalle</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (SpotifyResultado r in Resultados)
+                {
+                    <tr>
+                        <td style="width:64px">
+                            @if (!string.IsNullOrEmpty(r.ImagenUrl))
+                            {
+                                <img src="@r.ImagenUrl" alt="" width="48" height="48" class="rounded" loading="lazy" />
+                            }
+                        </td>
+                        <td><span class="badge text-bg-secondary">@r.Tipo</span></td>
+                        <td>@r.Nombre</td>
+                        <td>@r.Detalle</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(r.SpotifyUrl))
+                            {
+                                <a href="@r.SpotifyUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">Abrir en Spotify</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
 
 @code {
+    private string Texto { get; set; } = string.Empty;
+    private string TextoBuscado { get; set; } = string.Empty;
+    private bool Buscando { get; set; }
+    private string? Error { get; set; }
+    private List<SpotifyResultado>? Resultados { get; set; }
 
+    private async Task Buscar()
+    {
+        if (string.IsNullOrWhiteSpace(Texto))
+        {
+            Error = "Escribí algo para buscar.";
+            return;
+        }
+
+        Buscando = true;
+        Error = null;
+        TextoBuscado = Texto.Trim();
+        try
+        {
+            Resultados = await Spotify.BuscarAsync(TextoBuscado);
+        }
+        catch (Exception ex)
+        {
+            Resultados = null;
+            Error = $"No se pudo consultar Spotify: {ex.Message}";
+        }
+        finally
+        {
+            Buscando = false;
+        }
+    }
 }

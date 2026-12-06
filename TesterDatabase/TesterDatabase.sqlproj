@@ -216,6 +216,7 @@
     <Build Include="dbo\StoredProcedure\Utils\InsertAdjuntoBugReport.sql" />
     <Build Include="dbo\Tables\InfoCredito\InfoCredito_PersonasNucleo.sql" />
     <Build Include="dbo\StoredProcedure\InfoCredito\Nucleos\InfoCredito_InsertarPersonaNucleo.sql" />
+    <Build Include="dbo\StoredProcedure\InfoCredito\Nucleos\InfoCredito_QuitarPersonaNucleo.sql" />
     <Build Include="dbo\Tables\Utils\Usuarios.sql" />
     <Build Include="dbo\Tables\Utils\Roles.sql" />
     <Build Include="dbo\Tables\Utils\UsuarioRoles.sql" />

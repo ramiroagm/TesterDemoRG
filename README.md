@@ -29,13 +29,35 @@ Ir al [sitio MemitoSoftware](https://www.memitosoftware.com.uy) para ver lo últ
 
 | Workflow         | Estado                                                                 |
 |------------------|------------------------------------------------------------------------|
-| .NET Core Desktop | [![.NET Core Desktop](https://github.com/ramiroagm/WinFormTester/actions/workflows/dotnet-desktop.yml/badge.svg?branch=master)](https://github.com/ramiroagm/WinFormTester/actions/workflows/dotnet-desktop.yml)
+| .NET Core Desktop | [![.NET Core Desktop](https://github.com/ramiroagm/TesterDemoRG/actions/workflows/dotnet-desktop.yml/badge.svg?branch=master)](https://github.com/ramiroagm/TesterDemoRG/actions/workflows/dotnet-desktop.yml)
 
 ### 2 - Introducción
 
 Este proyecto está creado a modo de prueba para demostrar algunas funcionalidades y generar un repositorio genérico con herramientas en funcionamiento. </br>
-El mismo estará publicado en un servidor de Google Clouds bajo una URL que próximanete se proveerá. </br>
-Para más información: visitar la página en cuestión que contará con información al respecto para cada herramienta.
+Las herramientas están publicadas en [memitosoftware.com.uy](https://www.memitosoftware.com.uy/home) (usuarios de prueba: `testeo` o `beta`, contraseña `1234`). </br>
+Para más información: cada página cuenta con información al respecto de cada herramienta.
+
+#### Configuración y modo demo
+
+La aplicación ya no depende de Google Cloud Secret Manager. Todos los secretos se leen de la configuración de .NET
+(`appsettings`, `dotnet user-secrets` o variables de entorno del servidor), **nunca del repositorio**:
+
+| Clave | Variable de entorno | Para qué |
+|-------|---------------------|----------|
+| `ConnectionStrings:MemitoDB` | `ConnectionStrings__MemitoDB` | Base SQL Server. Si no está, el sitio funciona en **modo demo** con datos en memoria. |
+| `Telegram:BotToken` | `Telegram__BotToken` | Token del bot (BotFather). Sin él, la página de Telegram avisa que no está configurado. |
+| `Spotify:ClientId` / `Spotify:ClientSecret` | `Spotify__ClientId` / `Spotify__ClientSecret` | App de [Spotify for Developers](https://developer.spotify.com/dashboard) para la búsqueda. |
+
+En **modo demo** el login (usuarios `admin`, `testeo`, `beta` con contraseña `1234`), Información de crédito, el reporte de bugs
+y el historial de Telegram funcionan en memoria: los datos se comparten entre visitantes y se reinician con la aplicación.
+
+En el servidor IIS conviene definir las variables a nivel del sitio, así no se pierden con cada despliegue (el despliegue reemplaza la carpeta entera):
+
+```powershell
+& "$env:windir\system32\inetsrv\appcmd.exe" set config "MemitoSoftware" -section:system.webServer/aspNetCore /+"environmentVariables.[name='Telegram__BotToken',value='<token>']" /commit:apphost
+```
+
+Para desarrollo local: `dotnet user-secrets set "Telegram:BotToken" "<token>" --project TesterBlazor`.
 
 ### 3 - Proyectos
 
@@ -61,7 +83,7 @@ A continuación veremos un listado de proyectos agregados a la solución e infor
 
   Proyecto de SQL Server Database. </br>
   En este proyecto se podrá ver el tipo de estructura que se suele manejar (de forma simplificada) a la hora de generar scripts .sql. Para ejecutar local simplemente darle build al proyecto y luego publicar. Cabe destacar que se necesita SQL Server instalado. Recordar también que se generarán datos de prueba, y que no necesariamente la estructura de la base de datos estará 100% completa. </br>
-  De preferir hacer pruebas con una base de datos local, recordar hacer modificaciones en el "connection string" de la aplicación, ya que es muy probable que la misma esté consumiendo uno desde una instancia de Google Clouds o Azure.
+  Para usar una base local, configurar `ConnectionStrings:MemitoDB` (ver "Configuración y modo demo").
 
 - #### 3.5 - WinFormTester
   
@@ -78,14 +100,13 @@ A continuación veremos un listado de proyectos agregados a la solución e infor
   Código que actualmente se encuentra presente: </br>
   - Testeo de delegados
   - Testeo de inyección de dependencia
-  - Conector de Instagram (con NuGet)
-    - Crear conexión
-    - Enviar mensajes
-    - Recibir mensajes
+  - Conector de Instagram (con NuGet, solo en WinFormTester: la librería no oficial ya no funciona con Instagram y se quitó del sitio web)
+  - Conector de Spotify (búsqueda de artistas, canciones y álbumes con Client Credentials)
+  - Modo demo con datos en memoria (login, Información de crédito, bugs, historial de Telegram)
   - Manejo de contraseñas y keys
+    - Configuración de .NET / variables de entorno (`SecretProvider`)
     - KeyVault de Azure
-    - SecretManager de Google
-    - Cryptography
+    - Cryptography (hash de contraseñas PBKDF2)
   - Conector de Telegram (BOT (Con NuGet))
     - Conexión con BOT (generado con BotFather)
     - Guardado de información en base de datos
@@ -101,14 +122,14 @@ A continuación veremos un listado de proyectos agregados a la solución e infor
 A continuación estaré explicando las librerías se utilizan en esta solución y el objetivo de las mismas: </br>
 
 - Azure.Security.KeyVault.Secrets - Se obtiene información del KeyVault.
-- Google.Cloud.SecretManager.V1 - Se obtiene información del SecretManager
+- SpotifyAPI.Web - Conexión con la API web de Spotify.
 - [InstagramApiSharp](https://www.nuget.org/packages/InstagramApiSharp/1.8.0?_src=template) - Conexión con Instagram (Atención: utilizar esta API a su propio riesgo al igual que la herramienta dentro de esta aplicación)
 - Serilog - Generación de Logs (todos los posibles)
 - [Telegram.Bot](https://www.nuget.org/packages/Telegram.Bot/22.4.4?_src=template) - NuGet que facilita la conexión con los Bots de telegram. Ver la documentación pertinente. Utilizar el bot creado en esta aplicación a modo de prueba.
 
 ### 5 - Acciones
 
-La acción en _master_ está preparada para publicar todo el código en una VM de Windows, creada en Google Cloud. Esta acción compilará todos los proyectos de interés a publicación (librería, api, web, servicio). Utilizando una conexión por usuario y contraseña de Windows y Powershell se transfieren los archivos al servidor a carpetas específicas, mientras que en el servidor se configuró IIS y el servicio, para automáticamente estar recibiendo archivos a demanda desde cada push a _master_ y actualizando servicio. Ver el documento de la acción para tener más información.
+La acción en _master_ compila la solución, corre las pruebas y publica el sitio Blazor en el servidor Windows (IIS) por SSH con llave, en cada push a _master_. Ver `.github/workflows/dotnet-desktop.yml` para más información.
 
 ### 6 - Licencia
 

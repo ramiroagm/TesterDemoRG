@@ -1,45 +1,47 @@
-﻿using Microsoft.JSInterop;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using TesterProject.BusinessEntities.Utils;
-using TesterProject.DataAccess.Utils;
-
+using TesterProject.BusinessLogic.Interfaces.Utils;
 
 public class SessionState
 {
-    private readonly IJSRuntime _jsRuntime;
-    private readonly AuthService _authService;
-    private bool _initialized;
+    private const string ClaveUsuario = "user";
+
+    private readonly ProtectedLocalStorage _storage;
+    private readonly ILogin _login;
     private bool _isClientSideInitialized;
 
     public Usuario? UsuarioActual { get; private set; }
     public bool IsAuthenticated => UsuarioActual != null;
 
-    public SessionState(IJSRuntime jsRuntime, AuthService authService)
+    public SessionState(ProtectedLocalStorage storage, ILogin login)
     {
-        _jsRuntime = jsRuntime;
-        _authService = authService;
+        _storage = storage;
+        _login = login;
     }
 
-    // Server-side initialization (no JS interop)
-    public async Task InitializeAsync()
-    {
-        if (_initialized) return;
-        _initialized = true;
-    }
+    // Se mantiene por compatibilidad con los componentes que la llaman antes del primer render.
+    public Task InitializeAsync() => Task.CompletedTask;
 
-    // Client-side initialization (JS interop allowed)
+    // Se ejecuta después del primer render (requiere JS interop).
+    // El nombre de usuario se guarda cifrado con Data Protection: no se puede "falsificar" la sesión editando el localStorage.
     public async Task InitializeClientSideAsync()
     {
         if (_isClientSideInitialized) return;
 
-        var storedUser = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", "user");
-        if (!string.IsNullOrEmpty(storedUser))
+        try
         {
-            UsuarioActual = await _authService.GetUsuario(storedUser);
-            if (UsuarioActual != null)
+            ProtectedBrowserStorageResult<string> guardado = await _storage.GetAsync<string>(ClaveUsuario);
+            if (guardado.Success && !string.IsNullOrEmpty(guardado.Value))
             {
-                UsuarioActual.Roles = await _authService.GetRolesByUsuarioId(UsuarioActual.Id);
+                UsuarioActual = await _login.ObtenerUsuario(guardado.Value);
             }
         }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            // Valor viejo o manipulado: se descarta y el usuario vuelve a iniciar sesión.
+            await _storage.DeleteAsync(ClaveUsuario);
+        }
+
         _isClientSideInitialized = true;
     }
 
@@ -47,8 +49,8 @@ public class SessionState
     {
         UsuarioActual = user;
         if (user != null)
-            await _jsRuntime.InvokeVoidAsync("localStorage.setItem", "user", user.NombreUsuario);
+            await _storage.SetAsync(ClaveUsuario, user.NombreUsuario);
         else
-            await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", "user");
+            await _storage.DeleteAsync(ClaveUsuario);
     }
 }

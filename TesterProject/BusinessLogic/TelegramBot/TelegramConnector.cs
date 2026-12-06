@@ -6,7 +6,7 @@ using Telegram.Bot.Types.ReplyMarkups;
 using TesterProject.BusinessEntities.Telegram;
 using TesterProject.BusinessEntities.Utils;
 using TesterProject.BusinessLogic.Interfaces.Telegram;
-using TesterProject.BusinessLogic.PasswordManager;
+using TesterProject.BusinessLogic.Configuracion;
 
 namespace TesterProject.BusinessLogic.TelegramBot
 {
@@ -15,8 +15,18 @@ namespace TesterProject.BusinessLogic.TelegramBot
         private readonly ITelegramDatabaseInformation _databaseInfo = databaseInfo;
         private readonly TelegramMsgPrep _telegramMsgPrep = new();
 
+        private readonly SemaphoreSlim _initLock = new(1, 1);
         private TelegramResult? result;
         private TelegramBotClient? bot;
+
+        /// <summary>Indica si hay un token configurado (Telegram:BotToken).</summary>
+        public static bool IsConfigured => SecretProvider.IsConfigured(SecretProvider.TelegramTokenKey);
+
+        /// <summary>Indica si el bot ya está conectado y escuchando mensajes.</summary>
+        public bool IsRunning => bot != null;
+
+        /// <summary>Nombre de usuario del bot (sin @), disponible una vez conectado.</summary>
+        public string? BotUserName { get; private set; }
 
         public event EventHandler<TelegramResult?>? MessageReceived;
         public event EventHandler<TelegramResult?>? ErrorOccurred;
@@ -26,14 +36,28 @@ namespace TesterProject.BusinessLogic.TelegramBot
 
         public async Task<TelegramResult?> InitializeBot()
         {
+            // Un solo bot por proceso: si dos visitantes conectan a la vez no se crean dos sesiones de polling.
+            await _initLock.WaitAsync();
+            try
+            {
+                return await InitializeBotInterno();
+            }
+            finally
+            {
+                _ = _initLock.Release();
+            }
+        }
+
+        private async Task<TelegramResult?> InitializeBotInterno()
+        {
             if (bot == null)
             {
-                string token = await SecretManagerHelper.AccessSecretAsync(ConstantValues.G_ProjectId, ConstantValues.G_TelegramKey);
-                //string token = await Task.FromResult(CredentialManagerHelper.ReadSecret(ConstantValues.CM_TelegramKey) ?? throw new Exception("No se configuró correctamente el mensaje en Credential Manager"));
-                using CancellationTokenSource cts = new();
-                bot = new(token, cancellationToken: cts.Token);
+                string token = SecretProvider.GetRequired(SecretProvider.TelegramTokenKey);
+                TelegramBotClient nuevoBot = new(token);
 
-                User test = await bot.GetMe();
+                User me = await nuevoBot.GetMe();
+                BotUserName = me.Username;
+                bot = nuevoBot;
 
                 bot.OnMessage += async (message, type) => await OnMessage(bot, message, type);
                 bot.OnError += OnError;
@@ -167,35 +191,52 @@ namespace TesterProject.BusinessLogic.TelegramBot
             }
         }
 
-        public async void SendMessage(int? chatId, string userName, string text)
+        /// <summary>
+        /// Envía un mensaje desde el bot. Se puede indicar el id del chat o un @usuario (en Telegram un bot
+        /// solo puede escribir a chats que antes le hayan escrito o a canales públicos).
+        /// </summary>
+        public async Task<TelegramResult> SendMessage(long? chatId, string? userName, string text)
         {
-            if (bot != null)
+            if (bot == null)
             {
-                // TODO: Por ahora solo enviar a usuario id
-                if (chatId == null && userName[..1] == "@")
+                return Resultado("[El bot no está conectado]", TypeEnum.INCORRECT_RESPONSE);
+            }
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return Resultado("[El mensaje está vacío]", TypeEnum.INCORRECT_RESPONSE);
+            }
+
+            try
+            {
+                if (chatId != null)
+                {
+                    _ = await bot.SendMessage(chatId.Value, text);
+                }
+                else if (!string.IsNullOrWhiteSpace(userName) && userName.StartsWith('@'))
                 {
                     _ = await bot.SendMessage(userName, text);
                 }
-                else if (chatId != null)
-                {
-                    _ = await bot.SendMessage(chatId, text); 
-                }
                 else
                 {
-                    throw new Exception(userName + " no es un nombre de usuario válido");
+                    return Resultado($"[\"{userName}\" no es un id de chat ni un @usuario válido]", TypeEnum.INCORRECT_RESPONSE);
                 }
+
+                return Resultado("[Mensaje enviado]", TypeEnum.CORRECT_RESPONSE);
             }
-            else
+            catch (Exception ex)
             {
-                result ??= new TelegramResult
-                {
-                    ChatId = 0,
-                    Message = "[Cann't send message]",
-                    MsgTypeId = (int)TypeEnum.INCORRECT_RESPONSE,
-                    MsgSentTime = DateTime.Now,
-                    UserName = "[Status Update]"
-                };
+                return Resultado($"[No se pudo enviar: {ex.Message}]", TypeEnum.EXCEPTION);
             }
         }
+
+        private static TelegramResult Resultado(string mensaje, TypeEnum tipo) => new()
+        {
+            ChatId = 0,
+            Message = mensaje,
+            MsgTypeId = (int)tipo,
+            MsgSentTime = DateTime.Now,
+            UserName = "[Status Update]"
+        };
     }
 }

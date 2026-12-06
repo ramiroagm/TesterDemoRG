@@ -9,7 +9,7 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="addNucleoModalLabel">Nuevo nucleo</h5>
+                <h5 class="modal-title" id="addNucleoModalLabel">Nuevo núcleo</h5>
                 <button type="button" class="btn btn-sm btn-outline-primary mb-2" style="margin-left:10px;margin-top:10px" @onclick="AgregarPersona">Agregar persona</button>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -110,6 +110,7 @@
 
 @code {
     [Parameter] public int? TipoRelacion { get; set; }
+    [Parameter] public EventCallback OnGuardado { get; set; }
 
     private List<Persona> personas = new List<Persona>();
     private InfoCreditoNucleo nucleo = new InfoCreditoNucleo()
@@ -183,9 +184,9 @@
 
             await InvokeAsync(StateHasChanged);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-
+            persona.EstadoValidacion = BlazorEnum.ERROR;
         }
         finally
         {
@@ -213,7 +214,10 @@
 
     private bool PuedeGuardarNucleo()
     {
-        return personas.Any() && personas.All(p => p.EstadoValidacion == BlazorEnum.VALIDADO);
+        return TipoRelacion != null
+            && personas.Any()
+            && personas.All(p => p.EstadoValidacion == BlazorEnum.VALIDADO)
+            && personas.Select(p => p.NroDocumento).Distinct().Count() == personas.Count;
     }
 
     private async Task GuardarNucleo()
@@ -246,6 +250,7 @@
             personas = new();
             await InvokeAsync(StateHasChanged);
             await JSRuntime.InvokeVoidAsync("showModal", "successModal");
+            await OnGuardado.InvokeAsync();
         }
         else
         {

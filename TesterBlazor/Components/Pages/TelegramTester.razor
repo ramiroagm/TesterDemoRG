@@ -1,8 +1,9 @@
-﻿@inject TesterProject.BusinessLogic.TelegramBot.TelegramConnector TelegramConnector
-@inject TelegramService TelegramService
-@inject IJSRuntime JSRuntime
-
 @page "/telegram"
+@implements IDisposable
+
+@inject TesterProject.BusinessLogic.TelegramBot.TelegramConnector TelegramConnector
+@inject TesterProject.BusinessLogic.Interfaces.Telegram.ITelegramDatabaseInformation TelegramHistorial
+@inject IJSRuntime JSRuntime
 
 <DynamicAuthorize Ruta="telegram" />
 <PageTitle>Tester de Telegram</PageTitle>
@@ -10,66 +11,78 @@
 <h2> 🤖 Tester de Telegram</h2>
 
 <div class="input-group mb-3">
-    <strong>A continuación se mostrará un ejemplo básico de conexión y obtención de información con un bot de Telegram.</strong>
+    <strong>Ejemplo básico de conexión con un bot de Telegram: recibe mensajes, responde con un menú y guarda el historial.</strong>
 </div>
-<div class="input-group mb-3">
-    <label>El bot al que nos estaremos conectando se llama</label>&nbsp;<a href="https://t.me/del_monte_bot" target="_blank">@@DelMonteTester</a>&nbsp;<label>y se podrá encontrar escaneando el siguiente código QR:</label>
-</div>
+
+@if (!BotConfigurado)
+{
+    <div class="alert alert-warning">
+        <strong>El bot no está configurado en este servidor.</strong>
+        Para activarlo, definí el token del bot (lo da <a href="https://t.me/BotFather" target="_blank" rel="noopener">@@BotFather</a>)
+        en la configuración como <code>Telegram:BotToken</code> o en la variable de entorno <code>Telegram__BotToken</code>.
+        El resto de la página queda visible como ejemplo.
+    </div>
+}
+else
+{
+    <div class="input-group mb-3">
+        <label>
+            Escribile al bot
+            @if (!string.IsNullOrEmpty(TelegramConnector.BotUserName))
+            {
+                <a href="https://t.me/@TelegramConnector.BotUserName" target="_blank" rel="noopener">@@@TelegramConnector.BotUserName</a>
+            }
+            else
+            {
+                <span>una vez conectado</span>
+            }
+            y mandale <code>/start</code> para ver el menú.
+        </label>
+    </div>
+}
 
 <div class="input-group mb-3">
     <h4> 🧪 Zona de prueba</h4>
     <div class="input-group mb-3" style="display: flex; gap: 20px;">
-        <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px;">
+        <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px; flex: 1;">
             <legend>Servicio de Telegram</legend>
             <div style="display: flex; gap: 10px; margin-top: 10px">
-                <button class="btn btn-outline-primary" style="width:100%" @onclick="ConnectToTelegram" disabled="@IsServiceRunning">Conectar</button>
-                <button type="button" class="btn btn-lg btn-outline-warning"
-                data-bs-toggle="popover"
-                data-bs-title="Información"
-                data-bs-content="Se lanzará una excepción si el BOT ya estuviera conectando y ejecutándose">
-                    ❗
+                <button class="btn btn-outline-primary" style="width:100%" @onclick="ConnectToTelegram" disabled="@(!BotConfigurado || TelegramConnector.IsRunning || Conectando)">
+                    @(Conectando ? "Conectando..." : "Conectar")
                 </button>
             </div>
-            @if (IsServiceRunning)
+            @if (TelegramConnector.IsRunning)
             {
-                <span style="margin-top:10px" class="badge text-bg-success">@ServiceStatusMessage</span>
+                <span style="margin-top:10px" class="badge text-bg-success">El bot está conectado y escuchando mensajes.</span>
             }
             else
             {
-                <span style="margin-top:10px" class="badge text-bg-danger">@ServiceStatusMessage</span>
+                <span style="margin-top:10px" class="badge text-bg-danger">El bot no está conectado.</span>
             }
             <div style="display: flex; gap: 10px;margin-top: 10px">
-                <input class="form-control" type="text" style="flex: 2;" placeholder="Chat Id o nombre de usuario" @bind="UserNameToSend" />
-                <button type="button" class="btn btn-lg btn-outline-danger" 
-                data-bs-toggle="popover"
-                data-bs-title="Ayuda"
-                data-bs-content="Identificador del chat o nombre de usuario"> ❓
+                <input class="form-control" type="text" style="flex: 2;" placeholder="Id del chat o @@usuario" @bind="UserNameToSend" />
+                <button type="button" class="btn btn-lg btn-outline-danger"
+                        data-bs-toggle="popover"
+                        data-bs-title="Ayuda"
+                        data-bs-content="Id numérico del chat (aparece en el historial) o @@usuario de un canal público. Un bot solo puede escribir a chats que antes le escribieron.">
+                    ❓
                 </button>
             </div>
             <div style="display: flex; gap: 10px;margin-top: 10px">
-                <button class="btn btn-secondary" @onclick="SendMessage" >Enviar mensaje</button>
-                <input class="form-control" type="text" style="flex: 2;" @bind="TextMessage" placeholder="Mensaje...">
-                <button type="button" class="btn btn-lg btn-outline-danger"
-                    data-bs-toggle="popover"
-                    data-bs-title="Ayuda"
-                    data-bs-content="Se enviará mensaje al chat si el bot está activo">❓
-                </button>
+                <input class="form-control" type="text" style="flex: 2;" @bind="TextMessage" placeholder="Mensaje..." maxlength="1000">
+                <button class="btn btn-secondary" @onclick="SendMessage" disabled="@(!TelegramConnector.IsRunning)">Enviar mensaje</button>
             </div>
         </fieldset>
-        <img src="../src/del_monte_bot.png"
-             class="img-thumbnail rounded"
-             style="width: 200px; align-self: flex-start;"
-             alt="QR Bot" />
     </div>
     <div class="input-group mb-3" style="display: flex; gap: 20px;">
         <div style="flex: 1;">
             <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px;">
-                <legend>Ventana de Resultado</legend>
+                <legend>Ventana de resultado</legend>
                 <textarea class="form-control" rows="5" style="width: 100%;margin-bottom: 10px" @bind=ResultMessage readonly></textarea>
                 <button class="btn btn-secondary" style="margin-top: 10px; width: 100%;" @onclick="ClearResultMessage">Limpiar</button>
             </fieldset>
             <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px;">
-                <legend>Logs y Excepciones</legend>
+                <legend>Logs y excepciones</legend>
                 <textarea class="form-control" rows="5" style="width: 100%; margin-bottom: 10px" @bind=ErrorMessage readonly></textarea>
                 <button class="btn btn-secondary" style="margin-top: 10px; width: 100%;" @onclick="ClearLogWindow">Limpiar</button>
             </fieldset>
@@ -78,66 +91,49 @@
 </div>
 
 <div class="input-group-mb-2" style="margin-bottom:20px">
-    <h4> 📒 Consulta de datos</h4>
-
-    <div class="card text-center" style="margin-bottom:20px">
-        <div class="card-header">
-            ℹ️ Información
-        </div>
-        <div class="card-body">
-            <h5 class="card-title">Funcionamiento de la siguiente tabla</h5>
-            <p class="card-text">
-                Esta tabla hace llamado a una API que se encuentra creada dentro de la misma solución.
-                No se hace referencia directa al servicio para diferenciarse del ejemplo anterior.
-            </p>
-        </div>
-        <div class="card-footer text-muted">
-            ⚠️ Advertencia ⚠️
-            <br />
-            Esta API no es pública y no se recomienda su uso fuera de este contexto.
-        </div>
-    </div>
+    <h4> 📒 Historial de mensajes</h4>
 
     <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px;">
         <legend>Filtrado de datos</legend>
 
         <div class="form-floating mb-3">
-            <input type="number" @bind="ChatId" class="form-control" id="floatingInput" placeholder="">
-            <label for="floatingInput">Identificador del chat</label>
+            <input type="number" @bind="ChatId" class="form-control" id="filtroChatId" placeholder="">
+            <label for="filtroChatId">Identificador del chat</label>
         </div>
 
         <div class="input-group">
             <span class="input-group-text">@@</span>
             <div class="form-floating">
-                <input type="text" class="form-control" id="floatingInputGroup2" @bind="UserName" placeholder="">
-                <label for="floatingInputGroup2">Nombre de usuario</label>
+                <input type="text" class="form-control" id="filtroUsuario" @bind="UserName" placeholder="">
+                <label for="filtroUsuario">Nombre de usuario</label>
             </div>
         </div>
 
         <div class="form-floating" style="margin-top:10px">
-            <InputDate @bind-Value="MsgSentTime" class="form-control" id="floatingDate" />
-            <label for="floatingDate">Seleccione una fecha</label>
+            <InputDate @bind-Value="MsgSentTime" class="form-control" id="filtroFecha" />
+            <label for="filtroFecha">Fecha</label>
         </div>
         <button type="button" class="btn btn-success" style="margin-top:10px" @onclick="LoadMessages">Cargar mensajes</button>
     </fieldset>
-    @if (Messages == null)
+
+    @if (Messages == null || Messages.Count == 0)
     {
         <div class="card text-center" style="margin-top:15px">
-            <div class="card-header">
-                ⚠️ Advertencia ⚠️
-            </div>
+            <div class="card-header">ℹ️ Sin datos</div>
             <div class="card-body">
-                <h5 class="card-title">No hay datos</h5>
-                <p class="card-text">No se encontró información o no hay datos para la búsqueda</p>
+                <p class="card-text">
+                    @(Messages == null ? "Presioná \"Cargar mensajes\" para ver lo que recibió el bot." : "No hay mensajes para esa búsqueda.")
+                </p>
             </div>
         </div>
     }
     else
     {
-        <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10p">
+        <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; border-radius: 10px">
             <table class="table table-hover">
                 <thead>
                     <tr>
+                        <th scope="col">Chat</th>
                         <th scope="col">Usuario</th>
                         <th scope="col">Mensaje</th>
                         <th scope="col">Fecha y hora</th>
@@ -147,9 +143,10 @@
                     @foreach (var message in Messages)
                     {
                         <tr>
-                            <th>@message.UserName</th>
-                            <th>@message.Message</th>
-                            <th>@message.MsgSentTime</th>
+                            <td>@message.ChatId</td>
+                            <td>@message.UserName</td>
+                            <td>@message.Message</td>
+                            <td>@message.MsgSentTime</td>
                         </tr>
                     }
                 </tbody>
@@ -159,62 +156,78 @@
 </div>
 
 @code {
+    private static bool BotConfigurado => TesterProject.BusinessLogic.TelegramBot.TelegramConnector.IsConfigured;
+
     private string ResultMessage { get; set; } = string.Empty;
     private string ErrorMessage { get; set; } = string.Empty;
 
     private int MessageCounter { get; set; } = 1;
     private int ErrorLineCounter { get; set; } = 1;
+    private bool Conectando { get; set; }
 
     private long? ChatId;
     private string? UserName;
     private DateTime? MsgSentTime;
-    private List<TelegramApiResult>? Messages;
+    private List<TelegramResult>? Messages;
 
     private string UserNameToSend { get; set; } = string.Empty;
     private string TextMessage { get; set; } = string.Empty;
 
-    private string ServiceStatusMessage { get; set; } = string.Empty;
-    private bool IsServiceRunning { get; set; } = false;
-
     protected override void OnInitialized()
     {
-        CheckServiceStatus();
         TelegramConnector.MessageReceived += OnMessageReceived;
-        TelegramConnector.UpdateOccurred += OnUpdateOccured;
+        TelegramConnector.UpdateOccurred += OnMessageReceived;
         TelegramConnector.ErrorOccurred += OnErrorOccurred;
     }
 
     public void Dispose()
     {
         TelegramConnector.MessageReceived -= OnMessageReceived;
+        TelegramConnector.UpdateOccurred -= OnMessageReceived;
+        TelegramConnector.ErrorOccurred -= OnErrorOccurred;
     }
 
     private async Task ConnectToTelegram()
     {
-        var res = await TelegramConnector.InitializeBot();
-        ResultMessage += $"[{MessageCounter}] - {res.UserName} {res.Message}{Environment.NewLine}";
-        MessageCounter++;
+        Conectando = true;
+        try
+        {
+            TelegramResult? res = await TelegramConnector.InitializeBot();
+            AgregarResultado(res);
+        }
+        catch (Exception ex)
+        {
+            AgregarError($"No se pudo conectar el bot: {ex.Message}");
+        }
+        finally
+        {
+            Conectando = false;
+        }
     }
 
-    private void OnMessageReceived(object? sender, TelegramResult e)
+    private void OnMessageReceived(object? sender, TelegramResult? e)
     {
+        AgregarResultado(e);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnErrorOccurred(object? sender, TelegramResult? e)
+    {
+        AgregarError($"{e?.MsgTypeId} {e?.Message}");
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void AgregarResultado(TelegramResult? e)
+    {
+        if (e == null) return;
         ResultMessage += $"[{MessageCounter}] - {e.UserName} {e.Message}{Environment.NewLine}";
         MessageCounter++;
-        InvokeAsync(StateHasChanged);
     }
 
-    private void OnUpdateOccured(object? sender, TelegramResult e)
+    private void AgregarError(string texto)
     {
-        ResultMessage += $"[{MessageCounter}] - {e.UserName} {e.Message}{Environment.NewLine}";
-        MessageCounter++;
-        InvokeAsync(StateHasChanged);
-    }
-
-    private void OnErrorOccurred(object? sender, TelegramResult e)
-    {
-        ErrorMessage += $"[{ErrorLineCounter}] - {e.MsgTypeId} {e.Message}{Environment.NewLine}";
+        ErrorMessage += $"[{ErrorLineCounter}] - {texto}{Environment.NewLine}";
         ErrorLineCounter++;
-        InvokeAsync(StateHasChanged);
     }
 
     private void ClearResultMessage()
@@ -229,29 +242,34 @@
         ErrorLineCounter = 1;
     }
 
-    private async void SendMessage()
+    private async Task SendMessage()
     {
-        int? userId = null;
-        string? userName = null;
-        if (int.TryParse(UserNameToSend, out int user))
+        string destino = UserNameToSend.Trim();
+        long? chatId = long.TryParse(destino, out long id) ? id : null;
+        TelegramResult res = await TelegramConnector.SendMessage(chatId, chatId == null ? destino : null, TextMessage);
+        if (res.MsgTypeId == (int)TypeEnum.CORRECT_RESPONSE)
         {
-            userId = user;
+            AgregarResultado(res);
+            TextMessage = string.Empty;
         }
         else
         {
-            userName = UserNameToSend;
+            AgregarError(res.Message ?? "Error al enviar");
         }
-
-        TelegramConnector.SendMessage(userId, userName, TextMessage);
     }
 
     private async Task LoadMessages()
     {
-        if (!string.IsNullOrEmpty(UserName))
+        try
         {
-            UserName.PadLeft(1, '@');
+            IEnumerable<TelegramResult> mensajes = await TelegramHistorial.GetInformation(ChatId, UserName?.TrimStart('@'), MsgSentTime);
+            Messages = mensajes.ToList();
         }
-        Messages = await TelegramService.GetTelegramMessagesAsync(ChatId, UserName, MsgSentTime);
+        catch (Exception ex)
+        {
+            Messages = [];
+            AgregarError($"No se pudo cargar el historial: {ex.Message}");
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -259,26 +277,6 @@
         if (firstRender)
         {
             await JSRuntime.InvokeVoidAsync("initializePopovers");
-        }
-    }
-
-    private void CheckServiceStatus()
-    {
-        string serviceName = "TesterWorkerService";
-        try
-        {
-            using var serviceController = new System.ServiceProcess.ServiceController(serviceName);
-            var status = serviceController.Status;
-
-            IsServiceRunning = status == System.ServiceProcess.ServiceControllerStatus.Running;
-
-            ServiceStatusMessage = IsServiceRunning
-                ? $"El servicio '{serviceName}' ya se encuentra en ejecución."
-                : $"El servicio '{serviceName}' no está levantado. Estado: {status}";
-        }
-        catch (Exception ex)
-        {
-            ServiceStatusMessage = $"Error chequeando servicio [excepción {ex.Message}]";
         }
     }
 }

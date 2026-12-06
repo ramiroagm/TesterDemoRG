@@ -6,11 +6,10 @@ namespace TesterProject.DataAccess.Telegram
 {
     public class TelegramMessageLog : DatabaseConnector
     {
-        private static readonly string _connectionString = ConnectionString ?? throw new InvalidOperationException("ConnectionString cannot be null.");
 
         public static void TelegramLogInformation(TelegramResult result)
         {
-            using SqlConnection connection = new(_connectionString);
+            using SqlConnection connection = new(GetConnectionString());
             SqlCommand command = new("TelegramMessageLog", connection)
             {
                 CommandType = System.Data.CommandType.StoredProcedure
@@ -28,7 +27,7 @@ namespace TesterProject.DataAccess.Telegram
         public static async Task<List<TelegramResult>> GetLogInformation(long? ChatId, string? UserName, DateTime? MsgSentTime)
         {
             List<TelegramResult> results = [];
-            using SqlConnection connection = new(_connectionString);
+            using SqlConnection connection = new(GetConnectionString());
             SqlCommand command = new("TelegramGetMessages", connection)
             {
                 CommandType = System.Data.CommandType.StoredProcedure

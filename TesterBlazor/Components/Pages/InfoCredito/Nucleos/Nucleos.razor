@@ -1,0 +1,133 @@
+@page "/infoCredito/nucleos"
+
+@inject INucleos NucleosService
+
+<DynamicAuthorize Ruta="infoCredito/nucleos" />
+<PageTitle>Manejo de núcleos</PageTitle>
+
+<div class="d-flex align-items-start">
+
+    <!-- Cuadro de búsqueda y alta de núcleos -->
+    <TesterBlazor.Components.Pages.InfoCredito.Nucleos.Componentes.BuscarNucleo OnBusqueda="MostrarResultados" OnNucleoCreado="RecargarBusqueda" />
+
+    <!-- Información -->
+    <div class="card text-center ms-3" style="width: 500px;">
+        <div class="card-header">
+            ℹ️ Información
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">Funcionamiento</h5>
+            <p class="card-text">
+                Un núcleo agrupa personas relacionadas (familia, amigos, compañeros...).
+                Buscá por número de núcleo o por documento de una persona para ver sus integrantes y quitar personas.
+            </p>
+        </div>
+        <div class="card-footer text-muted">
+            ⚠️ Advertencia ⚠️
+            <br />
+            Para crear un núcleo, las personas tienen que existir antes (se agregan en la página Personas).
+        </div>
+    </div>
+</div>
+
+<!-- Resultado de la búsqueda -->
+@if (Mensaje != null)
+{
+    <div class="alert @(MensajeEsError ? "alert-danger" : "alert-info") mt-3">@Mensaje</div>
+}
+
+@foreach (InfoCreditoNucleo nucleo in Resultados)
+{
+    <fieldset style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; margin-top: 20px; border-radius: 10px;">
+        <legend>Núcleo @nucleo.IdNucleo · @nucleo.Relacion.DescripcionRelacion</legend>
+        @if (nucleo.Personas.Count == 0)
+        {
+            <p class="text-muted">Este núcleo ya no tiene personas.</p>
+        }
+        else
+        {
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Nombres</th>
+                        <th>Apellidos</th>
+                        <th>Quitar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (InfoCreditoPersona p in nucleo.Personas)
+                    {
+                        <tr>
+                            <td><span class="fw-bold">@p.Documento</span></td>
+                            <td>@p.PrimerNombre @p.SegundoNombre</td>
+                            <td>@p.PrimerApellido @p.SegundoApellido</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Quitar del núcleo"
+                                        @onclick="() => QuitarDeNucleo(nucleo, p)" disabled="@Procesando">
+                                    🗑️
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </fieldset>
+}
+
+@code {
+    private List<InfoCreditoNucleo> Resultados { get; set; } = [];
+    private string? Mensaje { get; set; }
+    private bool MensajeEsError { get; set; }
+    private bool Procesando { get; set; }
+
+    private int? UltimoNucleoId;
+    private int? UltimoDocumento;
+
+    private void MostrarResultados(TesterBlazor.Components.Pages.InfoCredito.Nucleos.Componentes.BuscarNucleo.ResultadoBusqueda resultado)
+    {
+        Resultados = resultado.Nucleos;
+        Mensaje = resultado.Mensaje;
+        MensajeEsError = resultado.EsError;
+        UltimoNucleoId = resultado.NucleoId;
+        UltimoDocumento = resultado.Documento;
+    }
+
+    private async Task RecargarBusqueda()
+    {
+        if (UltimoNucleoId != null || UltimoDocumento != null)
+        {
+            Resultados = await NucleosService.ObtenerNucleos(UltimoNucleoId, UltimoDocumento);
+        }
+    }
+
+    private async Task QuitarDeNucleo(InfoCreditoNucleo nucleo, InfoCreditoPersona persona)
+    {
+        Procesando = true;
+        try
+        {
+            bool quitada = await NucleosService.QuitarPersonaNucleo(nucleo.IdNucleo, persona.Documento);
+            if (quitada)
+            {
+                _ = nucleo.Personas.Remove(persona);
+                Mensaje = $"Se quitó a {persona.NombreCompleto} del núcleo {nucleo.IdNucleo}.";
+                MensajeEsError = false;
+            }
+            else
+            {
+                Mensaje = "No se pudo quitar a la persona del núcleo.";
+                MensajeEsError = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Mensaje = $"Error al quitar a la persona: {ex.Message}";
+            MensajeEsError = true;
+        }
+        finally
+        {
+            Procesando = false;
+        }
+    }
+}

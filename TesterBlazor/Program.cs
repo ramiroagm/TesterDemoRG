@@ -1,6 +1,5 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using TesterBlazor.Components;
-using TesterBlazor.Services;
 using TesterBlazor;
 
 
@@ -13,7 +12,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 
 // Custom services
-builder.Services.AddBusinessLogicServices();
+builder.Services.AddBusinessLogicServices(builder.Configuration);
 
 builder.Services.AddAuthentication(options =>
     {
@@ -21,11 +20,6 @@ builder.Services.AddAuthentication(options =>
         options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
     })
     .AddIdentityCookies();
-
-builder.Services.AddHttpClient<TelegramService>(client =>
-{
-    client.BaseAddress = new Uri("https://localhost:7013/");
-});
 
 var app = builder.Build();
 

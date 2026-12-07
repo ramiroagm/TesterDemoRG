@@ -31,6 +31,11 @@
     background: rgba(255, 255, 255, 0.95);
     border-bottom: 1px solid var(--ms-border);
     backdrop-filter: blur(6px);
+    transition: box-shadow 0.25s;
+}
+
+.ms-nav.is-scrolled {
+    box-shadow: 0 6px 20px rgba(20, 33, 61, 0.08);
 }
 
 .ms-nav-inner {
@@ -72,8 +77,65 @@
     font-size: 0.95rem;
 }
 
-.ms-links a:hover {
+.ms-links a:not(.ms-btn) {
+    position: relative;
+}
+
+.ms-links a:not(.ms-btn)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ms-accent);
+    transform: scaleX(0);
+    transition: transform 0.25s;
+}
+
+.ms-links a:hover,
+.ms-links a.is-active:not(.ms-btn) {
     color: var(--ms-accent);
+}
+
+.ms-links a:hover::after,
+.ms-links a.is-active::after {
+    transform: scaleX(1);
+}
+
+/* Botón de menú (solo celular) */
+.ms-menu-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    padding: 11px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ms-menu-btn span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ms-ink);
+    transition: transform 0.25s, opacity 0.2s;
+}
+
+.ms-nav.is-open .ms-menu-btn span:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+}
+
+.ms-nav.is-open .ms-menu-btn span:nth-child(2) {
+    opacity: 0;
+}
+
+.ms-nav.is-open .ms-menu-btn span:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
 }
 
 /* Botones */
@@ -86,10 +148,12 @@
     font-weight: 600;
     text-decoration: none;
     border: 2px solid var(--ms-accent);
-    transition: background 0.2s, border-color 0.2s;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .ms-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(224, 122, 31, 0.28);
     background: var(--ms-accent-dark);
     border-color: var(--ms-accent-dark);
 }
@@ -105,15 +169,34 @@
 }
 
 .ms-btn-ghost:hover {
+    box-shadow: none;
     background: rgba(255, 255, 255, 0.1);
     border-color: #fff;
 }
 
 /* Portada */
 .ms-hero {
-    background: linear-gradient(135deg, #14213d 0%, #1f3a68 100%);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 30%, rgba(31, 194, 185, 0.22), transparent 42%),
+        radial-gradient(circle at 10% 90%, rgba(224, 122, 31, 0.14), transparent 40%),
+        linear-gradient(135deg, #14213d 0%, #1f3a68 100%);
     color: #fff;
     padding: 110px 0 120px;
+}
+
+.ms-hero-text > * {
+    animation: ms-rise 0.7s both cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ms-hero-text > :nth-child(2) { animation-delay: 0.08s; }
+.ms-hero-text > :nth-child(3) { animation-delay: 0.16s; }
+.ms-hero-text > :nth-child(4) { animation-delay: 0.24s; }
+
+.ms-hero-art {
+    flex-shrink: 0;
+    animation: ms-pop 0.9s 0.15s both cubic-bezier(0.2, 0.8, 0.2, 1.2);
 }
 
 .ms-hero-inner {
@@ -124,10 +207,122 @@
 }
 
 .ms-hero-logo {
+    display: block;
     width: 260px;
     height: 260px;
-    flex-shrink: 0;
     filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.35));
+    animation: ms-float 6s 1s ease-in-out infinite;
+}
+
+/* La oreja parada de Link se mueve cada tanto */
+.ms-ear {
+    transform-origin: 160px 104px;
+    animation: ms-ear 5s 1.6s ease-in-out infinite;
+}
+
+.ms-hero-art:hover .ms-ear {
+    animation-duration: 0.9s;
+}
+
+@keyframes ms-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ms-pop {
+    from { opacity: 0; transform: scale(0.85) rotate(-4deg); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes ms-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+@keyframes ms-ear {
+    0%, 82%, 100% { transform: rotate(0); }
+    86% { transform: rotate(-9deg); }
+    90% { transform: rotate(5deg); }
+    94% { transform: rotate(-4deg); }
+}
+
+/* Cifras */
+.ms-stats {
+    background: #fff;
+    border-bottom: 1px solid var(--ms-border);
+}
+
+.ms-stats-inner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding-top: 30px;
+    padding-bottom: 30px;
+}
+
+.ms-stat {
+    display: flex;
+    flex-direction: column;
+    padding-left: 18px;
+    border-left: 3px solid var(--ms-accent);
+}
+
+.ms-stat-num {
+    color: var(--ms-ink);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ms-stat-num span {
+    font-weight: inherit;
+}
+
+.ms-stat-label {
+    color: var(--ms-muted);
+    font-size: 0.95rem;
+}
+
+/* Cómo trabajamos */
+.ms-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.ms-step {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--ms-border);
+    border-radius: 12px;
+    padding: 26px 24px;
+}
+
+.ms-step h3 {
+    color: var(--ms-ink);
+    font-size: 1.12rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.ms-step p {
+    margin: 0;
+}
+
+.ms-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: var(--ms-accent);
+    color: #fff;
+    font-weight: 700;
 }
 
 .ms-eyebrow {
@@ -163,6 +358,7 @@
 /* Secciones */
 .ms-section {
     padding: 88px 0;
+    scroll-margin-top: 68px;
 }
 
 .ms-section-alt {
@@ -207,9 +403,21 @@
     transition: box-shadow 0.2s, transform 0.2s;
 }
 
-.ms-card:hover {
-    box-shadow: 0 10px 28px rgba(20, 33, 61, 0.09);
-    transform: translateY(-2px);
+.ms-card:hover,
+.ms-js .ms-card.ms-reveal.is-visible:hover {
+    box-shadow: 0 14px 32px rgba(20, 33, 61, 0.1);
+    transform: translateY(-4px);
+    border-color: #d3dbe6;
+}
+
+.ms-icon,
+.ms-project-logo {
+    transition: transform 0.3s;
+}
+
+.ms-card:hover .ms-icon,
+.ms-card:hover .ms-project-logo {
+    transform: scale(1.1) rotate(-4deg);
 }
 
 .ms-card h3 {
@@ -389,6 +597,10 @@
 }
 
 /* Contacto */
+.ms-contact-card .ms-link {
+    margin-right: 16px;
+}
+
 .ms-contact-card p {
     word-break: break-word;
     color: var(--ms-ink);
@@ -415,7 +627,132 @@
     text-decoration: none;
 }
 
+/* Botón flotante de WhatsApp */
+.ms-whatsapp {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    font-size: 1.7rem;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s;
+    animation: ms-pop 0.6s 1.2s both;
+}
+
+.ms-whatsapp:hover {
+    color: #fff;
+    transform: scale(1.08);
+}
+
+.ms-whatsapp::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #25d366;
+    z-index: -1;
+    animation: ms-pulse 2.8s 2s ease-out infinite;
+}
+
+@keyframes ms-pulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    70%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Aparición al bajar (solo con JavaScript activo) */
+.ms-js .ms-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--ms-delay, 0ms);
+}
+
+.ms-js .ms-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Las tarjetas vuelven a su transición de hover una vez visibles */
+.ms-js .ms-card.ms-reveal.is-visible {
+    transition: opacity 0.6s ease, transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+@media (max-width: 980px) {
+    .ms-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 760px) {
+    .ms-js .ms-menu-btn {
+        display: flex;
+    }
+
+    .ms-js .ms-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 8px 24px 20px;
+        background: #fff;
+        border-bottom: 1px solid var(--ms-border);
+        box-shadow: 0 14px 24px rgba(20, 33, 61, 0.1);
+    }
+
+    .ms-js .ms-nav.is-open .ms-links {
+        display: flex;
+        animation: ms-rise 0.25s both;
+    }
+
+    .ms-js .ms-links a:not(.ms-btn) {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--ms-border);
+        font-size: 1.05rem;
+    }
+
+    .ms-js .ms-links a:not(.ms-btn)::after {
+        display: none;
+    }
+
+    .ms-js .ms-links .ms-btn {
+        margin-top: 14px;
+        text-align: center;
+    }
+
+    .ms-nav-inner {
+        flex-wrap: nowrap;
+    }
+
+    .ms-stats-inner {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .ms-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .ms-whatsapp {
+        right: 16px;
+        bottom: 16px;
+        width: 52px;
+        height: 52px;
+        font-size: 1.5rem;
+    }
+
     .ms-about {
         grid-template-columns: 1fr;
         gap: 24px;
@@ -430,7 +767,7 @@
         gap: 14px;
     }
 
-    .ms-hero-logo {
+    .ms-hero-art {
         display: none;
     }
 
@@ -440,5 +777,27 @@
 
     .ms-section {
         padding: 64px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ms-hero-text > *,
+    .ms-hero-art,
+    .ms-hero-logo,
+    .ms-ear,
+    .ms-whatsapp,
+    .ms-whatsapp::before {
+        animation: none !important;
+    }
+
+    .ms-js .ms-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .ms-card:hover,
+    .ms-btn:hover {
+        transform: none;
     }
 }

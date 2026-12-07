@@ -1,5 +1,6 @@
 ﻿@layout EmptyLayout
 @page "/"
+@attribute [ExcludeFromInteractiveRouting]
 
 <PageTitle>Memito Software · Desarrollo de software a medida en Uruguay</PageTitle>
 <HeadContent>
@@ -23,7 +24,10 @@
                 <img class="ms-mark" src="img/logo-icon.svg" width="38" height="38" alt="" aria-hidden="true" />
                 <span class="ms-brand-text">Memito <strong>Software</strong></span>
             </a>
-            <nav class="ms-links" aria-label="Secciones">
+            <button class="ms-menu-btn" type="button" aria-expanded="false" aria-controls="ms-menu" aria-label="Abrir menú">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="ms-links" id="ms-menu" aria-label="Secciones">
                 <a href="#servicios">Servicios</a>
                 <a href="#proyectos">Proyectos</a>
                 <a href="#nosotros">Nosotros</a>
@@ -39,49 +43,85 @@
             <p class="ms-eyebrow">Desarrollo de software a medida · Uruguay</p>
             <h1>Construimos el software que tu negocio necesita.</h1>
             <p class="ms-lead">
-                Sitios web, APIs, aplicaciones móviles y de escritorio con tecnologías .NET,
-                desde la idea hasta el servidor en producción y su mantenimiento.
+                Sitios web, apps, APIs y herramientas internas con .NET. Te acompañamos desde la idea
+                hasta tenerlo funcionando, y también después.
             </p>
             <div class="ms-actions">
                 <a class="ms-btn" href="#contacto">Hablemos de tu proyecto</a>
                 <a class="ms-btn ms-btn-ghost" href="#servicios">Ver servicios</a>
             </div>
             </div>
-            <img class="ms-hero-logo" src="img/logo-icon.svg" width="260" height="260" alt="Logo de Memito Software: Link y Emiliano" />
+            <div class="ms-hero-art">
+                <svg class="ms-hero-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="260" height="260" role="img" aria-label="Logo de Memito Software: Link y Emiliano"><defs><linearGradient id="ms-hero-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1FC2B9"/><stop offset="1" stop-color="#128F8A"/></linearGradient></defs><rect width="240" height="240" rx="54" fill="url(#ms-hero-grad)"/><g transform="translate(120 130) scale(.86) translate(-120 -124)"><g transform="translate(-6 -6)"><g stroke-linejoin="round">
+  <path d="M68 104 L72 52 Q73 46 78 50 L108 78 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="20"/>
+  <g class="ms-ear"><path d="M130 79 C138 52 158 26 184 16 Q194 13 195 24 C198 56 194 92 179 115 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12"/></g>
+  <circle cx="120" cy="138" r="62" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12"/></g><g stroke-linejoin="round">
+  <path d="M68 104 L72 52 Q73 46 78 50 L108 78 Z" fill="#121519" stroke="#121519" stroke-width="8"/>
+  <g class="ms-ear"><path d="M130 79 C138 52 158 26 184 16 Q194 13 195 24 C198 56 194 92 179 115 Z" fill="#121519"/></g>
+  <circle cx="120" cy="138" r="62" fill="#121519"/></g>
+  <g class="ms-ear"><path d="M146 76 C154 56 168 40 183 32 C186 56 184 80 176 96 Z" fill="#2E343D"/></g>
+  <path d="M116.5 84 Q120 80 123.5 84 L127 140 L113 140 Z" fill="#FFFFFF"/>
+  <path d="M120 134 C104 134 90 144 89 158 C88 173 104 185 120 187 Z" fill="#FFFFFF"/>
+  <path d="M120 134 C136 134 150 144 151 158 C152 173 136 185 120 187 Z" fill="#9AA1AB"/>
+  <path d="M84 122 Q97 109 110 122 Q97 134 84 122 Z" fill="#C8D24A"/>
+  <ellipse cx="97" cy="122" rx="2.6" ry="8" fill="#121519"/>
+  <circle cx="143" cy="122" r="9" fill="#7A4A22"/>
+  <circle cx="143" cy="122" r="5" fill="#121519"/>
+  <circle cx="146" cy="119" r="2.2" fill="#FFFFFF"/>
+  <path d="M110 148 Q120 142 130 148 Q129 158 120 161 Q111 158 110 148 Z" fill="#121519"/>
+  <path d="M120 161 V168 M120 168 Q113 175 106 170 M120 168 Q127 175 134 170" stroke="#121519" stroke-width="4" fill="none" stroke-linecap="round"/></g></g></svg>
+            </div>
         </div>
     </section>
 
+    <div class="ms-stats">
+        <div class="ms-container ms-stats-inner">
+            <div class="ms-stat ms-reveal">
+                <span class="ms-stat-num">+<span data-count="12">12</span> años</span>
+                <span class="ms-stat-label">desarrollando con tecnologías .NET</span>
+            </div>
+            <div class="ms-stat ms-reveal">
+                <span class="ms-stat-num"><span data-count="5">5</span> empresas</span>
+                <span class="ms-stat-label">en Uruguay y para clientes del exterior</span>
+            </div>
+            <div class="ms-stat ms-reveal">
+                <span class="ms-stat-num">De punta a punta</span>
+                <span class="ms-stat-label">idea, desarrollo, publicación y soporte</span>
+            </div>
+        </div>
+    </div>
+
     <section class="ms-section" id="servicios">
         <div class="ms-container">
-            <h2>Servicios</h2>
-            <p class="ms-section-lead">Un mismo equipo para todo el ciclo: asesoramiento, diseño, desarrollo, publicación y soporte.</p>
+            <h2 class="ms-reveal">Servicios</h2>
+            <p class="ms-section-lead ms-reveal">Un mismo equipo para todo el ciclo: asesoramiento, diseño, desarrollo, publicación y soporte.</p>
             <div class="ms-grid ms-grid-3">
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <span class="ms-icon mobi-mbri mobi-mbri-briefcase" aria-hidden="true"></span>
                     <h3>Consultoría y puesta en marcha</h3>
                     <p>Te acompañamos a tener tu empresa en línea: elegir y contratar el hosting, registrar el dominio, configurar el correo corporativo y publicar tu sitio o tu aplicación.</p>
                 </article>
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <span class="ms-icon mobi-mbri mobi-mbri-growing-chart" aria-hidden="true"></span>
                     <h3>Herramientas para tu empresa</h3>
                     <p>Sistemas internos, automatizaciones y bots que ordenan el día a día: pedidos, agendas, reportes y tareas repetitivas, para ganar tiempo y productividad.</p>
                 </article>
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <span class="ms-icon mobi-mbri mobi-mbri-globe-2" aria-hidden="true"></span>
                     <h3>Sitios y aplicaciones web</h3>
                     <p>Sitios corporativos, portales de clientes y sistemas internos con ASP.NET Core y Blazor.</p>
                 </article>
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <span class="ms-icon mobi-mbri mobi-mbri-mobile-2" aria-hidden="true"></span>
                     <h3>Apps móviles y de escritorio</h3>
                     <p>Aplicaciones para Android y Windows con .NET MAUI y WinUI, conectadas a tus servicios.</p>
                 </article>
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <span class="ms-icon mobi-mbri mobi-mbri-code" aria-hidden="true"></span>
                     <h3>APIs e integraciones</h3>
                     <p>APIs REST, bases de datos SQL Server y Oracle, procesos automáticos e integración con servicios externos y bots.</p>
                 </article>
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <span class="ms-icon mobi-mbri mobi-mbri-setting-3" aria-hidden="true"></span>
                     <h3>Servidores y mantenimiento</h3>
                     <p>Publicación en Windows Server e IIS o en la nube, certificados HTTPS, despliegue automático y soporte continuo.</p>
@@ -90,12 +130,41 @@
         </div>
     </section>
 
-    <section class="ms-section ms-section-alt" id="proyectos">
+    <section class="ms-section ms-section-alt" id="como-trabajamos">
         <div class="ms-container">
-            <h2>Proyectos</h2>
-            <p class="ms-section-lead">Algunos de los sistemas que desarrollamos y mantenemos.</p>
+            <h2 class="ms-reveal">Cómo trabajamos</h2>
+            <p class="ms-section-lead ms-reveal">Un proceso simple, para que siempre sepas en qué está tu proyecto.</p>
+            <ol class="ms-steps">
+                <li class="ms-step ms-reveal">
+                    <span class="ms-step-num" aria-hidden="true">1</span>
+                    <h3>Charlamos</h3>
+                    <p>Nos contás qué necesitás, sin tecnicismos. Primero entendemos el problema y después proponemos.</p>
+                </li>
+                <li class="ms-step ms-reveal">
+                    <span class="ms-step-num" aria-hidden="true">2</span>
+                    <h3>Propuesta clara</h3>
+                    <p>Te pasamos el alcance, los plazos y el costo, divididos en etapas que podés aprobar de a una.</p>
+                </li>
+                <li class="ms-step ms-reveal">
+                    <span class="ms-step-num" aria-hidden="true">3</span>
+                    <h3>Entregas frecuentes</h3>
+                    <p>Trabajamos en entregas cortas: ves avances reales y opinás en cada paso, sin sorpresas al final.</p>
+                </li>
+                <li class="ms-step ms-reveal">
+                    <span class="ms-step-num" aria-hidden="true">4</span>
+                    <h3>Publicación y soporte</h3>
+                    <p>Lo dejamos funcionando en tu servidor o en la nube, con HTTPS, y seguimos a tu lado con el mantenimiento.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="ms-section" id="proyectos">
+        <div class="ms-container">
+            <h2 class="ms-reveal">Proyectos</h2>
+            <p class="ms-section-lead ms-reveal">Algunos de los sistemas que desarrollamos y mantenemos.</p>
             <div class="ms-grid ms-grid-2">
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <div class="ms-project-head">
                         <img class="ms-project-logo" src="img/patitasenfoco-logo.png" width="56" height="56" alt="Logo de Patitas en Foco" loading="lazy" />
                         <h3>Patitas en Foco</h3>
@@ -106,25 +175,25 @@
                     </p>
                     <a class="ms-link" href="https://patitasenfoco.uy" target="_blank" rel="noopener">patitasenfoco.uy</a>
                 </article>
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <div class="ms-project-head">
                         <img class="ms-project-logo" src="img/subastap-logo.svg" width="56" height="56" alt="Logo de Subastap" loading="lazy" />
                         <h3>Subastap</h3>
                     </div>
                     <p>
-                        Plataforma de subastas en línea, desarrollada y publicada por Memito Software con despliegue
-                        automático en servidor propio.
+                        Plataforma de subastas en línea para publicar lotes, recibir ofertas y seguir cada remate desde
+                        el navegador. Desarrollada y publicada por Memito Software, con despliegue automático en servidor propio.
                     </p>
                     <a class="ms-link" href="https://subastap.com.uy" target="_blank" rel="noopener">subastap.com.uy</a>
                 </article>
-                <article class="ms-card">
+                <article class="ms-card ms-reveal">
                     <div class="ms-project-head">
                         <span class="ms-project-logo ms-project-logo-icon socicon socicon-github" aria-hidden="true"></span>
                         <h3>Herramientas demo</h3>
                     </div>
                     <p>
                         Código abierto de este sitio y de una colección de herramientas .NET de demostración: API, Blazor,
-                        Worker Service, WinForms, base de datos SQL, bots de Telegram e integración con Spotify y Google Cloud.
+                        Worker Service, WinForms, base de datos SQL, bots de Telegram e integración con Spotify.
                     </p>
                     <a class="ms-link" href="https://github.com/ramiroagm/TesterDemoRG" target="_blank" rel="noopener">Ver el repositorio en GitHub</a>
                 </article>
@@ -132,10 +201,10 @@
         </div>
     </section>
 
-    <section class="ms-section" id="nosotros">
+    <section class="ms-section ms-section-alt" id="nosotros">
         <div class="ms-container ms-about">
             <div>
-                <h2>Nosotros</h2>
+                <h2 class="ms-reveal">Nosotros</h2>
                 <p>
                     Memito Software nace de más de doce años de experiencia desarrollando software con tecnologías
                     Microsoft para empresas de Uruguay y del exterior, en sectores como finanzas, medios de pago, sector público e inmobiliario.
@@ -145,7 +214,7 @@
                     para que siempre sepas en qué estado está tu proyecto.
                 </p>
             </div>
-            <aside class="ms-founder">
+            <aside class="ms-founder ms-reveal">
                 <p class="ms-founder-name">Ramiro Gallo</p>
                 <p class="ms-founder-role">Fundador y desarrollador full stack .NET</p>
                 <a class="ms-link" href="https://www.linkedin.com/in/ramiroagm/" target="_blank" rel="noopener">Perfil en LinkedIn</a>
@@ -154,21 +223,21 @@
         </div>
     </section>
 
-    <section class="ms-section ms-section-alt" id="experiencia">
+    <section class="ms-section" id="experiencia">
         <div class="ms-container">
-            <h2>Experiencia y conocimientos</h2>
-            <p class="ms-section-lead">La trayectoria de Ramiro Gallo, fundador de Memito Software.</p>
+            <h2 class="ms-reveal">Experiencia y conocimientos</h2>
+            <p class="ms-section-lead ms-reveal">La trayectoria de Ramiro Gallo, fundador de Memito Software.</p>
             <div class="ms-cv">
                 <ol class="ms-timeline">
-                    <li><span class="ms-when">2021 – hoy</span><strong>Desarrollador .NET en Semantix</strong> (antes Atos). Aplicaciones C# en .NET Framework, Web Forms y ASP clásico, componentes VB6 y Oracle para un cliente público nacional.</li>
-                    <li><span class="ms-when">En paralelo</span><strong>Fundador de Memito Software.</strong> Patitas en Foco, Subastap, este sitio y consultoría de hosting, dominios y publicación.</li>
-                    <li><span class="ms-when">2019 – 2021</span><strong>Desarrollador .NET en Evertec.</strong> Servicios web y automatizaciones para medios de pago, con integración continua.</li>
-                    <li><span class="ms-when">2017 – 2019</span><strong>Desarrollador .NET en Creditel.</strong> Integraciones con servicios externos, procesos automáticos y herramientas web internas.</li>
-                    <li><span class="ms-when">2017</span><strong>Desarrollador .NET en Middlesoft.</strong> Aplicaciones web ASP.NET MVC con SQL Server.</li>
-                    <li><span class="ms-when">2014 – 2017</span><strong>Tata Consultancy Services.</strong> Desarrollo .NET y Dynamics CRM para un cliente de Estados Unidos, y Business Intelligence.</li>
+                    <li class="ms-reveal"><span class="ms-when">2021 – hoy</span><strong>Desarrollador .NET en Semantix</strong> (antes Atos). Aplicaciones C# en .NET Framework, Web Forms y ASP clásico, componentes VB6 y Oracle para un cliente público nacional.</li>
+                    <li class="ms-reveal"><span class="ms-when">En paralelo</span><strong>Fundador de Memito Software.</strong> Patitas en Foco, Subastap, este sitio y consultoría de hosting, dominios y publicación.</li>
+                    <li class="ms-reveal"><span class="ms-when">2019 – 2021</span><strong>Desarrollador .NET en Evertec.</strong> Servicios web y automatizaciones para medios de pago, con integración continua.</li>
+                    <li class="ms-reveal"><span class="ms-when">2017 – 2019</span><strong>Desarrollador .NET en Creditel.</strong> Integraciones con servicios externos, procesos automáticos y herramientas web internas.</li>
+                    <li class="ms-reveal"><span class="ms-when">2017</span><strong>Desarrollador .NET en Middlesoft.</strong> Aplicaciones web ASP.NET MVC con SQL Server.</li>
+                    <li class="ms-reveal"><span class="ms-when">2014 – 2017</span><strong>Tata Consultancy Services.</strong> Desarrollo .NET y Dynamics CRM para un cliente de Estados Unidos, y Business Intelligence.</li>
                 </ol>
                 <div>
-                    <div class="ms-skills">
+                    <div class="ms-skills ms-reveal">
                         <h3>Backend y datos</h3>
                         <p>C#, .NET 10, ASP.NET Core, Web API, Entity Framework Core, SignalR, Worker Services, SQL Server, Oracle, MySQL, SSIS</p>
                         <h3>Front, móvil y escritorio</h3>
@@ -187,25 +256,27 @@
         </div>
     </section>
 
-    <section class="ms-section" id="contacto">
+    <section class="ms-section ms-section-alt" id="contacto">
         <div class="ms-container">
-            <h2>Contacto</h2>
-            <p class="ms-section-lead">Contanos qué necesitás y te respondemos a la brevedad.</p>
+            <h2 class="ms-reveal">Contacto</h2>
+            <p class="ms-section-lead ms-reveal">Contanos qué necesitás y te respondemos a la brevedad.</p>
             <div class="ms-grid">
-                <a class="ms-card ms-contact-card" href="mailto:contacto@memitosoftware.com.uy">
+                <a class="ms-card ms-contact-card ms-reveal" href="mailto:contacto@memitosoftware.com.uy">
                     <span class="ms-icon socicon socicon-mail" aria-hidden="true"></span>
                     <h3>Correo</h3>
                     <p>contacto@memitosoftware.com.uy</p>
                 </a>
-                <a class="ms-card ms-contact-card" href="https://wa.me/59899113906" target="_blank" rel="noopener">
+                <div class="ms-card ms-contact-card ms-reveal">
                     <span class="ms-icon socicon socicon-whatsapp" aria-hidden="true"></span>
-                    <h3>WhatsApp</h3>
+                    <h3>WhatsApp o llamada</h3>
                     <p>+598 99 113 906</p>
-                </a>
-                <a class="ms-card ms-contact-card" href="tel:+59899113906">
-                    <span class="ms-icon mobi-mbri mobi-mbri-phone" aria-hidden="true"></span>
-                    <h3>Teléfono</h3>
-                    <p>+598 99 113 906</p>
+                    <a class="ms-link" href="https://wa.me/59899113906" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+                    <a class="ms-link ms-link-second" href="tel:+59899113906">Llamar</a>
+                </div>
+                <a class="ms-card ms-contact-card ms-reveal" href="https://www.linkedin.com/in/ramiroagm/" target="_blank" rel="noopener">
+                    <span class="ms-icon socicon socicon-linkedin" aria-hidden="true"></span>
+                    <h3>LinkedIn</h3>
+                    <p>Ramiro Gallo</p>
                 </a>
             </div>
         </div>
@@ -217,4 +288,10 @@
             <span><a href="https://github.com/ramiroagm/TesterDemoRG" target="_blank" rel="noopener">GitHub</a> · <a href="#inicio">Volver arriba</a></span>
         </div>
     </footer>
+
+    <a class="ms-whatsapp" href="https://wa.me/59899113906" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+        <span class="socicon socicon-whatsapp" aria-hidden="true"></span>
+    </a>
 </div>
+
+<script src="src/js/landing.js"></script>

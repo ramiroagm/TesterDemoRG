@@ -358,6 +358,7 @@
 /* Secciones */
 .ms-section {
     padding: 88px 0;
+    scroll-margin-top: 68px;
 }
 
 .ms-section-alt {

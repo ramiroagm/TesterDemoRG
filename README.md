@@ -2,18 +2,20 @@
   <img src="TesterBlazor/wwwroot/favicon.png" width="150" height="150">
 </p>
 
-# Aplicación .NET con demostración de herramientas genéricas
+# Memito Software: sitio y herramientas demo en .NET
 
-[_En progreso_] Bienvenidos a este repositorio personal. 👋🏻 </br>
-A medida que se avance en el código y se agreguen funcionalidades finalizadas se irá agregando contenido en este README.
+Repositorio del sitio de [Memito Software](https://www.memitosoftware.com.uy), desarrollo de software a medida en Uruguay
+con tecnologías Microsoft, y de una colección de herramientas .NET de demostración. 👋🏻
 
-Ir al [sitio MemitoSoftware](https://www.memitosoftware.com.uy) para ver lo último publicado.
+- **Portada**: [memitosoftware.com.uy](https://www.memitosoftware.com.uy), en `TesterBlazor/Components/Landing.razor`
+  (servicios, cómo trabajamos, proyectos, experiencia y contacto).
+- **Herramientas demo**: [memitosoftware.com.uy/home](https://www.memitosoftware.com.uy/home), con login de prueba (ver más abajo).
 
 ---
 
 ## Tabla de Contenidos
 
-- [Aplicación .NET con demostración de herramientas genéricas](#aplicación-net-con-demostración-de-herramientas-genéricas)
+- [Memito Software: sitio y herramientas demo en .NET](#memito-software-sitio-y-herramientas-demo-en-net)
   - [Tabla de Contenidos](#tabla-de-contenidos)
     - [1 - Estado actual de la acción](#1---estado-actual-de-la-acción)
     - [2 - Introducción](#2---introducción)
@@ -33,7 +35,7 @@ Ir al [sitio MemitoSoftware](https://www.memitosoftware.com.uy) para ver lo últ
 
 ### 2 - Introducción
 
-Este proyecto está creado a modo de prueba para demostrar algunas funcionalidades y generar un repositorio genérico con herramientas en funcionamiento. </br>
+Además del sitio de la empresa, la solución reúne herramientas de prueba que muestran funcionalidades en funcionamiento: API, Blazor, Worker Service, WinForms, base de datos SQL, bot de Telegram e integración con Spotify. </br>
 Las herramientas están publicadas en [memitosoftware.com.uy](https://www.memitosoftware.com.uy/home) (usuarios de prueba: `testeo` o `beta`, contraseña `1234`). </br>
 Para más información: cada página cuenta con información al respecto de cada herramienta.
 

@@ -25,6 +25,43 @@
         });
     }
 
+    // Modo oscuro
+    var themeSwitch = document.querySelector(".ms-theme-switch");
+    function currentTheme() {
+        return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+    function syncSwitch() {
+        if (!themeSwitch) return;
+        var dark = currentTheme() === "dark";
+        themeSwitch.setAttribute("aria-checked", dark ? "true" : "false");
+        themeSwitch.setAttribute("title", dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+    }
+    if (!root.getAttribute("data-theme")) {
+        root.setAttribute("data-theme",
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    }
+    syncSwitch();
+    if (themeSwitch) {
+        themeSwitch.addEventListener("click", function () {
+            var next = currentTheme() === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            try { localStorage.setItem("ms-theme", next); } catch (e) { }
+            syncSwitch();
+        });
+    }
+    // Si el usuario no eligió, seguir los cambios del sistema
+    if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        var onSystemChange = function (e) {
+            var saved = null;
+            try { saved = localStorage.getItem("ms-theme"); } catch (err) { }
+            if (saved) return;
+            root.setAttribute("data-theme", e.matches ? "dark" : "light");
+            syncSwitch();
+        };
+        if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+    }
+
     // Sombra de la barra al bajar
     function onScroll() {
         if (nav) nav.classList.toggle("is-scrolled", window.scrollY > 8);

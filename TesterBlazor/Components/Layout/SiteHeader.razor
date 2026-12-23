@@ -1,0 +1,30 @@
+<header class="ms-nav">
+    <div class="ms-container ms-nav-inner">
+        <a class="ms-brand" href="@($"{Home}#inicio")" aria-label="Memito Software, inicio">
+            <img class="ms-mark" src="img/logo-icon.svg" width="38" height="38" alt="" aria-hidden="true" />
+            <span class="ms-brand-text">Memito <strong>Software</strong></span>
+        </a>
+        <nav class="ms-links" id="ms-menu" aria-label="Secciones">
+            <a href="@($"{Home}#sistemas")">Sistemas</a>
+    <a href="@($"{Home}#servicios")">Servicios</a>
+            <a href="@($"{Home}#proyectos")">Proyectos</a>
+            <a href="@($"{Home}#nosotros")">Nosotros</a>
+            <a href="cv">CV</a>
+            <a class="ms-btn ms-btn-small" href="@($"{Home}#contacto")">Contacto</a>
+        </nav>
+        <button class="ms-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro" title="Cambiar a modo oscuro">
+            <span class="ms-theme-knob" aria-hidden="true">
+                <svg class="ms-theme-sun" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+                <svg class="ms-theme-moon" viewBox="0 0 24 24" width="14" height="14"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg>
+            </span>
+        </button>
+        <button class="ms-menu-btn" type="button" aria-expanded="false" aria-controls="ms-menu" aria-label="Abrir menú">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
+
+@code {
+    /// <summary>"" en la portada (anclas locales) o "/" en otras páginas.</summary>
+    [Parameter] public string Home { get; set; } = "";
+}

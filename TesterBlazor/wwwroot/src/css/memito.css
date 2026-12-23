@@ -660,22 +660,289 @@
 
 /* Pie */
 .ms-footer {
+    position: relative;
     background: var(--ms-dark-bg);
     color: var(--ms-footer-text);
-    padding: 26px 0;
+    padding: 48px 0 0;
     font-size: 0.92rem;
 }
 
-.ms-footer-inner {
+.ms-footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.3fr;
+    gap: 32px;
+    padding-bottom: 32px;
+}
+
+.ms-footer-grid > div,
+.ms-footer-grid > nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ms-footer p {
+    margin: 12px 0 0;
+    max-width: 340px;
+}
+
+.ms-footer-title {
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+}
+
+.ms-footer a {
+    color: var(--ms-footer-text);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.ms-footer a:hover {
+    color: #fff;
+}
+
+.ms-footer .ms-brand-footer {
+    color: #fff;
+}
+
+.ms-footer-bottom {
     display: flex;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+    padding-top: 18px;
+    padding-bottom: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.ms-footer a {
+/* Sistemas integrados */
+.ms-kicker {
+    color: var(--ms-accent-dark);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+}
+
+.ms-sistemas {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+}
+
+.ms-sistemas .ms-section-lead {
+    margin-bottom: 22px;
+}
+
+.ms-checks {
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+}
+
+.ms-checks li {
+    position: relative;
+    padding-left: 32px;
+    margin-bottom: 10px;
+    color: var(--ms-ink);
+    font-weight: 500;
+}
+
+.ms-checks li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ms-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+
+.ms-diagram-wrap {
+    background: var(--ms-surface);
+    border: 1px solid var(--ms-border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 14px 32px var(--ms-shadow);
+}
+
+.ms-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: inherit;
+}
+
+.ms-diagram-line {
+    stroke: var(--ms-accent);
+    stroke-width: 2;
+    stroke-dasharray: 6 7;
+    opacity: 0.7;
+    animation: ms-flow 1.4s linear infinite;
+}
+
+@keyframes ms-flow {
+    to { stroke-dashoffset: -26; }
+}
+
+.ms-diagram-node rect {
+    fill: var(--ms-bg-alt);
+    stroke: var(--ms-border-hover);
+    stroke-width: 1.5;
+}
+
+.ms-diagram-node text {
+    fill: var(--ms-ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-anchor: middle;
+}
+
+.ms-diagram-node {
+    animation: ms-node 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.6s);
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+@keyframes ms-node {
+    0%, 70%, 100% { transform: none; }
+    80% { transform: scale(1.08); }
+}
+
+.ms-diagram-hub circle {
+    fill: #1fc2b9;
+    filter: drop-shadow(0 6px 14px rgba(18, 143, 138, 0.45));
+}
+
+.ms-diagram-hub text {
+    fill: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+/* Página de CV */
+.ms-cv-hero {
+    background:
+        radial-gradient(circle at 85% 30%, rgba(31, 194, 185, 0.22), transparent 42%),
+        linear-gradient(135deg, var(--ms-hero-from) 0%, var(--ms-hero-to) 100%);
     color: #fff;
-    text-decoration: none;
+    padding: 72px 0 64px;
+}
+
+.ms-cv-hero h1 {
+    color: #fff;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.ms-cv-role {
+    color: #5fd8d1;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 18px;
+}
+
+.ms-cv-hero .ms-lead {
+    margin-bottom: 26px;
+}
+
+.ms-cv-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.ms-cv-section-title {
+    color: var(--ms-ink);
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 22px;
+}
+
+.ms-job {
+    position: relative;
+    padding: 0 0 26px 26px;
+    border-left: 2px solid var(--ms-border);
+}
+
+.ms-job::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ms-accent);
+}
+
+.ms-job h3 {
+    color: var(--ms-ink);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.ms-job h3 span {
+    color: var(--ms-muted);
+    font-weight: 500;
+}
+
+.ms-job ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+}
+
+.ms-job li {
+    margin-bottom: 4px;
+}
+
+.ms-cv-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    position: sticky;
+    top: 90px;
+}
+
+.ms-cv-aside .ms-skills p {
+    font-size: 0.95rem;
+}
+
+@media (max-width: 900px) {
+    .ms-sistemas,
+    .ms-cv-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ms-cv-aside {
+        position: static;
+    }
+
+    .ms-footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ms-footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 520px) {
+    .ms-footer-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Botón flotante de WhatsApp */
@@ -832,6 +1099,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .ms-diagram-line,
+    .ms-diagram-node {
+        animation: none !important;
+    }
+
     .ms-hero-text > *,
     .ms-hero-art,
     .ms-hero-logo,
@@ -889,4 +1161,14 @@
 
 :root[data-theme="dark"] .ms-project-logo-icon {
     border: 1px solid var(--ms-border);
+}
+
+.ms-inline-link {
+    color: var(--ms-accent-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ms-inline-link:hover {
+    text-decoration: underline;
 }

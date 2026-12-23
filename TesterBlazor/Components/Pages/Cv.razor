@@ -1,0 +1,140 @@
+@layout LandingLayout
+@page "/cv"
+@attribute [ExcludeFromInteractiveRouting]
+
+<PageTitle>Ramiro Gallo · Desarrollador full stack .NET · CV</PageTitle>
+<HeadContent>
+    <meta name="description" content="CV de Ramiro Gallo, desarrollador full stack .NET y fundador de Memito Software: experiencia en C#, ASP.NET Core, Blazor, .NET MAUI, SQL Server y Oracle para empresas de Uruguay y del exterior." />
+    <link rel="canonical" href="https://www.memitosoftware.com.uy/cv" />
+    <meta property="og:title" content="Ramiro Gallo · Desarrollador full stack .NET" />
+    <meta property="og:description" content="CV de Ramiro Gallo, fundador de Memito Software." />
+    <meta property="og:url" content="https://www.memitosoftware.com.uy/cv" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:image" content="https://www.memitosoftware.com.uy/img/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">@((MarkupString)StructuredData.CvProfile)</script>
+</HeadContent>
+
+<div class="ms-page" id="inicio">
+    <SiteHeader Home="/" />
+
+    <section class="ms-cv-hero">
+        <div class="ms-container">
+            <div class="ms-hero-text">
+                <p class="ms-eyebrow">Currículum</p>
+                <h1>Ramiro Gallo</h1>
+                <p class="ms-cv-role">Desarrollador full stack .NET · Fundador de Memito Software</p>
+                <p class="ms-lead">
+                    Más de 15 años desarrollando software con tecnologías Microsoft para empresas de finanzas, medios de pago,
+                    sector público e inmobiliario, en Uruguay y el exterior. Cubro todo el ciclo: análisis, desarrollo web, móvil y
+                    de escritorio, bases de datos, publicación en servidores propios y mantenimiento.
+                </p>
+                <div class="ms-actions">
+                    <a class="ms-btn" href="assets/files/CV-Ramiro-Gallo.pdf" target="_blank" rel="noopener">Descargar CV (PDF)</a>
+                    <a class="ms-btn ms-btn-ghost" href="https://www.linkedin.com/in/ramiroagm/" target="_blank" rel="noopener">LinkedIn</a>
+                    <a class="ms-btn ms-btn-ghost" href="/#contacto">Contacto</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ms-section">
+        <div class="ms-container ms-cv-layout">
+            <div>
+                <h2 class="ms-cv-section-title ms-reveal">Experiencia</h2>
+
+                <article class="ms-job ms-reveal">
+                    <span class="ms-when">Ago 2021 – actual</span>
+                    <h3>Desarrollador .NET <span>· Semantix (antes Atos)</span></h3>
+                    <ul>
+                        <li>Desarrollo y mantenimiento de aplicaciones C# en .NET Framework 3.5 y 4.5 para un cliente público nacional.</li>
+                        <li>Aplicaciones web con Web Forms (.aspx) y ASP clásico, y componentes en Visual Basic 6.</li>
+                        <li>Trabajo diario con Oracle: consultas, procedimientos y soporte de datos.</li>
+                    </ul>
+                </article>
+
+                <article class="ms-job ms-reveal">
+                    <span class="ms-when">En paralelo · actual</span>
+                    <h3>Fundador y desarrollador <span>· Memito Software</span></h3>
+                    <ul>
+                        <li><a class="ms-inline-link" href="https://patitasenfoco.uy" target="_blank" rel="noopener">Patitas en Foco</a>: plataforma completa de entrega de fotografía digital, con sitio web, reservas y descargas para clientes, API, app Android en MAUI y app WinUI para subir y gestionar archivos.</li>
+                        <li><a class="ms-inline-link" href="https://subastap.com.uy" target="_blank" rel="noopener">Subastap</a>: plataforma de subastas en línea con despliegue automático en servidor propio.</li>
+                        <li>memitosoftware.com.uy en Blazor sobre Windows Server e IIS, con CI/CD en GitHub Actions y despliegue por SSH.</li>
+                        <li>Consultoría: contratación de hosting y dominios, puesta en marcha de servidores y publicación de sitios y aplicaciones.</li>
+                    </ul>
+                </article>
+
+                <article class="ms-job ms-reveal">
+                    <span class="ms-when">Abr 2019 – ago 2021</span>
+                    <h3>Desarrollador .NET <span>· Evertec</span></h3>
+                    <ul>
+                        <li>Servicios web, aplicaciones de automatización y servicios en C# para el producto de medios de pago de la empresa, desde el desarrollo hasta la corrección de errores.</li>
+                        <li>Metodologías ágiles e integración continua con TeamCity y SVN.</li>
+                    </ul>
+                </article>
+
+                <article class="ms-job ms-reveal">
+                    <span class="ms-when">Dic 2017 – abr 2019</span>
+                    <h3>Desarrollador .NET <span>· Creditel</span></h3>
+                    <ul>
+                        <li>Servicios web integrados con servicios externos y procesamiento de archivos de texto en varios formatos.</li>
+                        <li>Procesos automatizados con aplicaciones de consola y herramientas web para ejecutivos (jQuery, Bootstrap).</li>
+                        <li>Participé en la adopción de Team Foundation Server y de dinámicas ágiles. Bases SQL Server y MySQL.</li>
+                    </ul>
+                </article>
+
+                <article class="ms-job ms-reveal">
+                    <span class="ms-when">May 2017 – nov 2017</span>
+                    <h3>Desarrollador .NET <span>· Middlesoft</span></h3>
+                    <ul>
+                        <li>Aplicaciones web completas en ASP.NET MVC con SQL Server, Git y TFS; proyecto corto en Xamarin.</li>
+                    </ul>
+                </article>
+
+                <article class="ms-job ms-reveal">
+                    <span class="ms-when">Ene 2014 – may 2017</span>
+                    <h3>Desarrollador .NET y BI <span>· Tata Consultancy Services</span></h3>
+                    <ul>
+                        <li>Proyecto inmobiliario para un cliente de Estados Unidos con ExtJS, MVC y C#; SQL Server y paquetes SSIS.</li>
+                        <li>Personalización de Microsoft Dynamics CRM 4.0 con JavaScript y llamadas Ajax a servicios web.</li>
+                        <li>Comunicación diaria en inglés con el cliente; Scrum con dailies, retrospectivas y demos semanales.</li>
+                        <li>Business Intelligence: cubos con DTS y Oracle y control de datos contra el DW. Reconocido dos veces como empleado del mes.</li>
+                    </ul>
+                </article>
+            </div>
+
+            <aside class="ms-cv-aside">
+                <div class="ms-skills ms-reveal">
+                    <h3>Backend y datos</h3>
+                    <p>C#, .NET 10, ASP.NET Core, Web API, SignalR, Worker Services, SQL Server, Oracle, MySQL, SSIS</p>
+                    <h3>Front, móvil y escritorio</h3>
+                    <p>Blazor, .NET MAUI, WinUI 3, WinForms, MVC, Web Forms, JavaScript, TypeScript, Bootstrap</p>
+                    <h3>Nube y DevOps</h3>
+                    <p>Windows Server e IIS, Google Cloud, Azure Key Vault, GitHub Actions, Git, Azure DevOps, dominios, DNS y HTTPS</p>
+                    <h3>Integraciones</h3>
+                    <p>Servicios externos, bots de Telegram, Spotify API, Microsoft Dynamics CRM</p>
+                </div>
+                <div class="ms-skills ms-reveal">
+                    <h3>Idiomas</h3>
+                    <p>Español nativo. Inglés B2 certificado (Cambridge FCE), con experiencia de trabajo diario con clientes en inglés.</p>
+                    <h3>Educación</h3>
+                    <p>Analista de Sistemas, BIOS (2012 – 2014)</p>
+                </div>
+                <div class="ms-skills ms-reveal">
+                    <h3>¿Tu empresa necesita un sistema?</h3>
+                    <p>Contame cómo trabajan hoy y vemos juntos cómo ordenarlo.</p>
+                    <div class="ms-actions">
+                        <a class="ms-btn" href="@SiteFooter.WhatsAppLink" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <SiteFooter Home="/" />
+
+    <a class="ms-whatsapp" href="@SiteFooter.WhatsAppLink" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+        <span class="socicon socicon-whatsapp" aria-hidden="true"></span>
+    </a>
+</div>

@@ -1,0 +1,36 @@
+<footer class="ms-footer">
+    <div class="ms-container ms-footer-grid">
+        <div class="ms-footer-brand">
+            <a class="ms-brand ms-brand-footer" href="@($"{Home}#inicio")" aria-label="Memito Software, inicio">
+                <img class="ms-mark" src="img/logo-icon.svg" width="38" height="38" alt="" aria-hidden="true" />
+                <span class="ms-brand-text">Memito <strong>Software</strong></span>
+            </a>
+            <p>Sistemas a medida e integrados para empresas, con tecnologías Microsoft. Montevideo, Uruguay.</p>
+        </div>
+        <nav aria-label="Secciones del sitio">
+            <h2 class="ms-footer-title">Secciones</h2>
+            <a href="@($"{Home}#sistemas")">Sistemas integrados</a>
+            <a href="@($"{Home}#servicios")">Servicios</a>
+            <a href="@($"{Home}#proyectos")">Proyectos</a>
+            <a href="cv">CV de Ramiro Gallo</a>
+        </nav>
+        <div>
+            <h2 class="ms-footer-title">Contacto</h2>
+            <a href="mailto:contacto@memitosoftware.com.uy">contacto@memitosoftware.com.uy</a>
+            <a href="@WhatsAppLink" target="_blank" rel="noopener">WhatsApp +598 99 113 906</a>
+            <a href="https://www.linkedin.com/in/ramiroagm/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/ramiroagm" target="_blank" rel="noopener">GitHub</a>
+        </div>
+    </div>
+    <div class="ms-container ms-footer-bottom">
+        <span>© @DateTime.Now.Year Memito Software · Uruguay</span>
+        <a href="@($"{Home}#inicio")">Volver arriba ↑</a>
+    </div>
+</footer>
+
+@code {
+    /// <summary>"" en la portada (anclas locales) o "/" en otras páginas.</summary>
+    [Parameter] public string Home { get; set; } = "";
+
+    public const string WhatsAppLink = "https://wa.me/59899113906?text=Hola%2C%20quiero%20consultar%20por%20un%20sistema%20para%20mi%20empresa.";
+}

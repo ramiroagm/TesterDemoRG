@@ -1,0 +1,22 @@
+@* Etiquetas compartidas del <head> para la portada y el CV.
+   Va DENTRO del <HeadContent> de cada página: si hay más de un HeadContent, Blazor solo muestra el último
+   (el de la página), así que el layout no puede tener el suyo. *@
+<meta name="color-scheme" content="light dark" />
+<script>
+    // Aplica el tema antes de pintar, para evitar un destello claro en modo oscuro.
+    (function () {
+        var t = null;
+        try { t = localStorage.getItem("ms-theme"); } catch (e) { }
+        if (t !== "dark" && t !== "light") {
+            t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    })();
+</script>
+<style>
+    html[data-theme="dark"], html[data-theme="dark"] body { background: #0b1220; }
+</style>
+<link rel="stylesheet" href="assets/web/assets/mobirise-icons2/mobirise2.css" />
+<link rel="stylesheet" href="assets/socicon/css/styles.css" />
+<link rel="stylesheet" href="src/css/memito.css" />
+<script type="application/ld+json">@((MarkupString)StructuredData.Organization)</script>

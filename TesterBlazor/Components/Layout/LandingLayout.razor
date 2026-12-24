@@ -1,27 +1,7 @@
 @inherits LayoutComponentBase
 
-@* Layout liviano para las páginas públicas (portada y CV): sin jQuery ni scripts de Mobirise. *@
-<HeadContent>
-    <meta name="color-scheme" content="light dark" />
-    <script>
-        // Aplica el tema antes de pintar, para evitar un destello claro en modo oscuro.
-        (function () {
-            var t = null;
-            try { t = localStorage.getItem("ms-theme"); } catch (e) { }
-            if (t !== "dark" && t !== "light") {
-                t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-            }
-            document.documentElement.setAttribute("data-theme", t);
-        })();
-    </script>
-    <style>
-        html[data-theme="dark"], html[data-theme="dark"] body { background: #0b1220; }
-    </style>
-    <link rel="stylesheet" href="assets/web/assets/mobirise-icons2/mobirise2.css" />
-    <link rel="stylesheet" href="assets/socicon/css/styles.css" />
-    <link rel="stylesheet" href="src/css/memito.css" />
-    <script type="application/ld+json">@((MarkupString)StructuredData.Organization)</script>
-</HeadContent>
+@* Layout liviano para las páginas públicas (portada y CV): sin jQuery ni scripts de Mobirise.
+   El <head> compartido está en SiteHead.razor, que cada página incluye en su HeadContent. *@
 
 @Body
 

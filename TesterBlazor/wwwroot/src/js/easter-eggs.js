@@ -5,8 +5,10 @@
 //  4. Cinco clics en el logo de la portada: Link da una vuelta y llueven patitas.
 //  5. Un saludo en la consola para quien mire el código.
 //  6. En modo oscuro, Link duerme sobre el pie de página (tocalo para despertarlo).
-//  7. Si nadie toca la página por un minuto, Link cruza persiguiendo una pelota.
-//  Cada secreto encontrado suma al contador ("Encontraste 3 de 6").
+//  7. Si nadie toca la página por 10 segundos, Link cruza persiguiendo una pelota.
+//  8. Escribir "memito": Emiliano se asoma desde abajo y dice miau.
+//  Cada secreto encontrado suma al contador ("3 de 7"). Pasando el mouse por el borde
+//  de abajo de la pantalla, al centro, se ve cuántos encontraste.
 (function () {
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -94,6 +96,24 @@
         "OOOOOO",
         ".OOOO."
     ];
+    var CAT_FRONT = [
+        "..K.........K...",
+        "..KK.......KK...",
+        "..KPK.....KPK...",
+        "..KKKKKKKKKKK...",
+        ".KKKKKWWWKKKKK..",
+        ".KKKKWWWWWKKKK..",
+        ".KYYKWWWWWKYYK..",
+        ".KKWWWWWWWWWKK..",
+        ".KWWWWWNWWWWWK..",
+        ".KWWWWKWKWWWWK..",
+        "..KWWWWWWWWWK...",
+        "...KKWWWWWKK....",
+        "...KWWWWWWWK....",
+        "..KWWWWWWWWWK...",
+        "..KWWKWWWKWWK...",
+        "..KWWKWWWKWWK..."
+    ];
     var CAT_A = [
         "...........K.K..",
         "...........KKK..",
@@ -139,10 +159,16 @@
         "  font:700 14px/1 'Courier New',monospace;white-space:nowrap;opacity:0;transform:scale(.6);transform-origin:0 100%;",
         "  transition:opacity .15s,transform .15s;box-shadow:3px 3px 0 #121519}",
         ".ms-egg-dog.is-barking .ms-egg-bubble{opacity:1;transform:none}",
+        // Salta y aterriza apoyado en el borde de abajo de la pantalla (sin espacio debajo)
         "@keyframes ms-egg-jump{0%{transform:translateY(110%)}",
-        "  18%{transform:translateY(-70px) scaleY(1.05)}26%{transform:translateY(-52px)}",
-        "  34%{transform:translateY(-58px)}70%{transform:translateY(-58px)}",
-        "  80%{transform:translateY(-80px)}100%{transform:translateY(110%)}}",
+        "  16%{transform:translateY(-24px)}24%{transform:translateY(0)}30%{transform:translateY(-8px)}36%{transform:translateY(0)}",
+        "  72%{transform:translateY(0)}80%{transform:translateY(-18px)}100%{transform:translateY(110%)}}",
+        ".ms-egg-catpop{position:fixed;left:68%;bottom:0;z-index:130;width:84px;transform:translateY(110%);pointer-events:none;",
+        "  filter:drop-shadow(1px 0 0 rgba(255,255,255,.75)) drop-shadow(-1px 0 0 rgba(255,255,255,.75)) drop-shadow(0 -1px 0 rgba(255,255,255,.75))}",
+        ".ms-egg-catpop.is-on{animation:ms-egg-jump 3s cubic-bezier(.3,.7,.4,1) both}",
+        ".ms-egg-catpop .ms-egg-bubble{left:auto;right:78%;transform-origin:100% 100%}",
+        ".ms-egg-catpop.is-talking .ms-egg-bubble{opacity:1;transform:none}",
+        ".ms-egg-peek{position:fixed;left:50%;bottom:0;z-index:139;width:280px;height:14px;transform:translateX(-50%)}",
         ".ms-egg-cat{position:fixed;left:0;bottom:6px;z-index:130;width:80px;pointer-events:none;",
         "  filter:drop-shadow(1px 0 0 rgba(255,255,255,.75)) drop-shadow(-1px 0 0 rgba(255,255,255,.75)) drop-shadow(0 -1px 0 rgba(255,255,255,.75));",
         "  animation:ms-egg-walk 7s linear both}",
@@ -153,10 +179,10 @@
         "@keyframes ms-egg-fall{to{transform:translateY(calc(100vh + 80px)) rotate(var(--r,180deg))}}",
         ".ms-egg-spin{animation:ms-egg-spin .9s cubic-bezier(.3,.7,.3,1.3)!important}",
         "@keyframes ms-egg-spin{from{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.15)}to{transform:rotate(360deg) scale(1)}}",
-        ".ms-egg-toast{position:fixed;left:50%;bottom:24px;z-index:140;transform:translate(-50%,140%);padding:10px 16px;",
+        ".ms-egg-toast{position:fixed;left:50%;bottom:24px;z-index:140;transform:translate(-50%,calc(100% + 60px));padding:10px 16px;visibility:hidden;",
         "  background:#121519;color:#fff;border:3px solid #e07a1f;box-shadow:4px 4px 0 #e07a1f;font:700 14px/1.3 'Courier New',monospace;",
-        "  max-width:min(92vw,420px);text-align:center;transition:transform .35s cubic-bezier(.2,.8,.2,1.2)}",
-        ".ms-egg-toast.is-on{transform:translate(-50%,0)}",
+        "  max-width:min(92vw,420px);text-align:center;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1.2),visibility 0s .35s}",
+        ".ms-egg-toast.is-on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1.2)}",
         ".ms-egg-sleep{display:none;position:absolute;left:58%;bottom:100%;width:80px;cursor:pointer;",
         "  filter:drop-shadow(1px 0 0 rgba(255,255,255,.8)) drop-shadow(-1px 0 0 rgba(255,255,255,.8)) drop-shadow(0 -1px 0 rgba(255,255,255,.8))}",
         "html[data-theme=dark] .ms-egg-sleep{display:block}",
@@ -176,7 +202,8 @@
         "@keyframes ms-egg-bounce{from{transform:translateY(0) rotate(0)}to{transform:translateY(-34px) rotate(180deg)}}",
         "@media (max-width:760px){.ms-egg-dog{width:72px;left:8%}.ms-egg-cat{width:64px}}",
         "@media (prefers-reduced-motion:reduce){.ms-egg-dog.is-jumping{animation:ms-egg-peek 2.6s steps(1) both}",
-        "  .ms-egg-cat,.ms-egg-chase,.ms-egg-ball,.ms-egg-z{display:none}}",
+        "  .ms-egg-cat,.ms-egg-chase,.ms-egg-ball,.ms-egg-z{display:none}",
+        "  .ms-egg-catpop.is-on{animation:ms-egg-peek 3s steps(1) both}}",
         "@keyframes ms-egg-peek{0%{transform:translateY(110%)}5%{transform:translateY(0)}95%{transform:translateY(0)}100%{transform:translateY(110%)}}"
     ].join("\n");
     var style = document.createElement("style");
@@ -190,7 +217,8 @@
         emiliano: "Emiliano de paseo",
         logo: "Logo mareado",
         dormilon: "Link dormilón",
-        pelota: "La pelota"
+        pelota: "La pelota",
+        miau: "Miau de Emiliano"
     };
     var TOTAL = Object.keys(SECRETS).length;
     var found = {};
@@ -206,11 +234,22 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toast.classList.remove("is-on"); }, ms || 3200);
     }
+    function foundCount() {
+        return Object.keys(found).filter(function (k) { return SECRETS[k]; }).length;
+    }
+    // Zona invisible en el borde de abajo, al centro: muestra el contador al pasar el mouse
+    var peek = document.createElement("div");
+    peek.className = "ms-egg-peek";
+    peek.setAttribute("aria-hidden", "true");
+    peek.addEventListener("mouseenter", function () {
+        showToast("🐾 Secretos encontrados: " + foundCount() + " de " + TOTAL, 2600);
+    });
+    document.body.appendChild(peek);
     function secret(id) {
         if (!SECRETS[id] || found[id]) return;
         found[id] = 1;
         try { localStorage.setItem("ms-secrets", JSON.stringify(found)); } catch (e) { }
-        var n = Object.keys(found).filter(function (k) { return SECRETS[k]; }).length;
+        var n = foundCount();
         if (n >= TOTAL) {
             setTimeout(function () {
                 showToast("🏆 ¡Encontraste los " + TOTAL + " secretos! Link te debe un hueso. Escribinos y contanos 😉", 6000);
@@ -290,6 +329,29 @@
         });
     }
 
+    // --- 8. "memito": Emiliano se asoma y dice miau ---
+    var catPop = document.createElement("div");
+    catPop.className = "ms-egg-catpop";
+    catPop.setAttribute("aria-hidden", "true");
+    catPop.innerHTML = sprite(CAT_FRONT) + '<span class="ms-egg-bubble">¡Miau!</span>';
+    document.body.appendChild(catPop);
+    var meows = ["¡Miau!", "Miau, soy Emiliano", "¡Miau miau!", "Prrr... ¡miau!"];
+    var meowing = false;
+    function meow() {
+        if (meowing) return;
+        meowing = true;
+        catPop.querySelector(".ms-egg-bubble").textContent = meows[Math.floor(Math.random() * meows.length)];
+        catPop.classList.remove("is-on", "is-talking");
+        void catPop.offsetWidth;
+        catPop.classList.add("is-on");
+        setTimeout(function () { catPop.classList.add("is-talking"); }, 650);
+        setTimeout(function () { catPop.classList.remove("is-talking"); }, 2100);
+    }
+    catPop.addEventListener("animationend", function () {
+        meowing = false;
+        catPop.classList.remove("is-on", "is-talking");
+    });
+
     // --- 2 y 3. Teclas: Konami, "emiliano" y "link" ---
     var KONAMI = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"];
     var keys = [];
@@ -305,6 +367,7 @@
             typed = (typed + k).slice(-12);
             if (/emiliano$/.test(typed)) { typed = ""; catWalk(); secret("emiliano"); }
             else if (/link$/.test(typed)) { typed = ""; jump(); secret("link"); }
+            else if (/memito$/.test(typed)) { typed = ""; meow(); secret("miau"); }
         }
     });
 
@@ -372,8 +435,8 @@
     sleepCss.textContent = ".ms-egg-sleep.is-barking .ms-egg-bubble{opacity:1;transform:none}";
     document.head.appendChild(sleepCss);
 
-    // --- 7. Un minuto sin tocar nada: Link persigue una pelota ---
-    var idleTimer = null, chasing = false;
+    // --- 7. Diez segundos sin tocar nada: Link persigue una pelota ---
+    var idleTimer = null, chasing = false, chased = false;
     function chase() {
         if (chasing || reduceMotion || document.hidden) { resetIdle(); return; }
         chasing = true;
@@ -392,13 +455,15 @@
             ball.remove();
             dogRun.remove();
             chasing = false;
+            chased = true;
             secret("pelota");
             resetIdle();
         });
     }
     function resetIdle() {
         clearTimeout(idleTimer);
-        idleTimer = setTimeout(chase, 60000);
+        // La primera vez a los 10 segundos; después espera más para no cansar
+        idleTimer = setTimeout(chase, chased ? 60000 : 10000);
     }
     ["mousemove", "keydown", "scroll", "touchstart", "click"].forEach(function (ev) {
         window.addEventListener(ev, resetIdle, { passive: true });

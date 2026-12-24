@@ -1,12 +1,13 @@
-﻿@layout EmptyLayout
+﻿@layout LandingLayout
 @page "/"
 @attribute [ExcludeFromInteractiveRouting]
 
-<PageTitle>Memito Software · Desarrollo de software a medida en Uruguay</PageTitle>
+<PageTitle>Memito Software · Sistemas a medida e integrados para empresas en Uruguay</PageTitle>
 <HeadContent>
-    <meta name="description" content="Memito Software desarrolla sitios web, APIs, aplicaciones móviles y de escritorio a medida con tecnologías .NET. Uruguay." />
+    <meta name="description" content="Memito Software desarrolla sistemas a medida e integrados para empresas: web, apps, APIs y herramientas internas con tecnologías Microsoft (.NET). Montevideo, Uruguay." />
+    <link rel="canonical" href="https://www.memitosoftware.com.uy/" />
     <meta property="og:title" content="Memito Software" />
-    <meta property="og:description" content="Desarrollo de software a medida: web, APIs, móvil y escritorio con .NET." />
+    <meta property="og:description" content="Sistemas a medida e integrados para empresas: web, apps, APIs y herramientas internas con .NET." />
     <meta property="og:url" content="https://www.memitosoftware.com.uy/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_UY" />
@@ -15,48 +16,10 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Logo de Memito Software" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="color-scheme" content="light dark" />
-    <script>
-        // Aplica el tema antes de pintar, para evitar un destello claro en modo oscuro.
-        (function () {
-            var t = null;
-            try { t = localStorage.getItem("ms-theme"); } catch (e) { }
-            if (t !== "dark" && t !== "light") {
-                t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-            }
-            document.documentElement.setAttribute("data-theme", t);
-        })();
-    </script>
-    <style>
-        html[data-theme="dark"], html[data-theme="dark"] body { background: #0b1220; }
-    </style>
 </HeadContent>
 
 <div class="ms-page" id="inicio">
-    <header class="ms-nav">
-        <div class="ms-container ms-nav-inner">
-            <a class="ms-brand" href="#inicio" aria-label="Memito Software, inicio">
-                <img class="ms-mark" src="img/logo-icon.svg" width="38" height="38" alt="" aria-hidden="true" />
-                <span class="ms-brand-text">Memito <strong>Software</strong></span>
-            </a>
-            <nav class="ms-links" id="ms-menu" aria-label="Secciones">
-                <a href="#servicios">Servicios</a>
-                <a href="#proyectos">Proyectos</a>
-                <a href="#nosotros">Nosotros</a>
-                <a href="#experiencia">Experiencia</a>
-                <a class="ms-btn ms-btn-small" href="#contacto">Contacto</a>
-            </nav>
-            <button class="ms-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro" title="Cambiar a modo oscuro">
-                <span class="ms-theme-knob" aria-hidden="true">
-                    <svg class="ms-theme-sun" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
-                    <svg class="ms-theme-moon" viewBox="0 0 24 24" width="14" height="14"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor"/></svg>
-                </span>
-            </button>
-            <button class="ms-menu-btn" type="button" aria-expanded="false" aria-controls="ms-menu" aria-label="Abrir menú">
-                <span></span><span></span><span></span>
-            </button>
-        </div>
-    </header>
+    <SiteHeader />
 
     <section class="ms-hero">
         <div class="ms-container ms-hero-inner">
@@ -111,6 +74,46 @@
             </div>
         </div>
     </div>
+
+    <section class="ms-section ms-section-alt" id="sistemas">
+        <div class="ms-container ms-sistemas">
+            <div>
+                <p class="ms-kicker ms-reveal">Sistemas integrados</p>
+                <h2 class="ms-reveal">¿Tu empresa trabaja con planillas y sistemas que no se hablan?</h2>
+                <p class="ms-section-lead ms-reveal">
+                    Cuando las ventas están en un lado, el stock en una planilla y los clientes en otra, se pierde tiempo
+                    copiando datos y aparecen errores. Unimos todo en un solo sistema, hecho a la medida de cómo trabaja tu empresa.
+                </p>
+                <ul class="ms-checks">
+                    <li class="ms-reveal">Un solo lugar para ventas, stock, clientes y facturación.</li>
+                    <li class="ms-reveal">Conectado con lo que ya usás: tu web, tu sistema contable o servicios externos.</li>
+                    <li class="ms-reveal">Reportes al día, sin armar planillas a mano.</li>
+                    <li class="ms-reveal">Desde la computadora, el celular o la tablet.</li>
+                </ul>
+                <div class="ms-actions ms-reveal">
+                    <a class="ms-btn" href="https://wa.me/59899113906?text=Hola%2C%20quiero%20consultar%20por%20un%20sistema%20integrado%20para%20mi%20empresa." target="_blank" rel="noopener">Contanos cómo trabajás hoy</a>
+                    <a class="ms-btn ms-btn-ghost-dark" href="mailto:contacto@memitosoftware.com.uy?subject=Consulta%20por%20un%20sistema%20integrado">Escribir por correo</a>
+                </div>
+            </div>
+            <div class="ms-diagram-wrap ms-reveal">
+                    <svg class="ms-diagram" viewBox="0 0 400 340" role="img" aria-label="Diagrama: ventas, stock, clientes, facturación, reportes y la web conectados a un solo sistema">
+                    <line class="ms-diagram-line" x1="200" y1="170" x2="200" y2="42"/>
+                    <line class="ms-diagram-line" x1="200" y1="170" x2="339" y2="106"/>
+                    <line class="ms-diagram-line" x1="200" y1="170" x2="339" y2="234"/>
+                    <line class="ms-diagram-line" x1="200" y1="170" x2="200" y2="298"/>
+                    <line class="ms-diagram-line" x1="200" y1="170" x2="61" y2="234"/>
+                    <line class="ms-diagram-line" x1="200" y1="170" x2="61" y2="106"/>
+                    <g class="ms-diagram-node" style="--i:0"><rect x="161" y="25" width="77" height="34" rx="17"/><text x="200" y="47">Ventas</text></g>
+                    <g class="ms-diagram-node" style="--i:1"><rect x="304" y="89" width="69" height="34" rx="17"/><text x="339" y="111">Stock</text></g>
+                    <g class="ms-diagram-node" style="--i:2"><rect x="292" y="217" width="94" height="34" rx="17"/><text x="339" y="239">Clientes</text></g>
+                    <g class="ms-diagram-node" style="--i:3"><rect x="141" y="281" width="118" height="34" rx="17"/><text x="200" y="303">Facturación</text></g>
+                    <g class="ms-diagram-node" style="--i:4"><rect x="14" y="217" width="94" height="34" rx="17"/><text x="61" y="239">Reportes</text></g>
+                    <g class="ms-diagram-node" style="--i:5"><rect x="22" y="89" width="77" height="34" rx="17"/><text x="61" y="111">Tu web</text></g>
+                    <g class="ms-diagram-hub"><circle cx="200" cy="170" r="46"/><text x="200" y="167">Tu</text><text x="200" y="185">sistema</text></g>
+                    </svg>
+            </div>
+        </div>
+    </section>
 
     <section class="ms-section" id="servicios">
         <div class="ms-container">
@@ -266,7 +269,7 @@
                     </div>
                     <div class="ms-actions">
                         <a class="ms-btn" href="assets/files/CV-Ramiro-Gallo.pdf" target="_blank" rel="noopener">Descargar CV (PDF)</a>
-                        <a class="ms-btn ms-btn-ghost-dark" href="https://github.com/ramiroagm/TesterDemoRG" target="_blank" rel="noopener">Código en GitHub</a>
+                        <a class="ms-btn ms-btn-ghost-dark" href="cv">Ver CV completo</a>
                     </div>
                 </div>
             </div>
@@ -278,7 +281,7 @@
             <h2 class="ms-reveal">Contacto</h2>
             <p class="ms-section-lead ms-reveal">Contanos qué necesitás y te respondemos a la brevedad.</p>
             <div class="ms-grid">
-                <a class="ms-card ms-contact-card ms-reveal" href="mailto:contacto@memitosoftware.com.uy">
+                <a class="ms-card ms-contact-card ms-reveal" href="mailto:contacto@memitosoftware.com.uy?subject=Consulta%20por%20un%20sistema%20para%20mi%20empresa">
                     <span class="ms-icon socicon socicon-mail" aria-hidden="true"></span>
                     <h3>Correo</h3>
                     <p>contacto@memitosoftware.com.uy</p>
@@ -287,7 +290,7 @@
                     <span class="ms-icon socicon socicon-whatsapp" aria-hidden="true"></span>
                     <h3>WhatsApp o llamada</h3>
                     <p>+598 99 113 906</p>
-                    <a class="ms-link" href="https://wa.me/59899113906" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+                    <a class="ms-link" href="https://wa.me/59899113906?text=Hola%2C%20quiero%20consultar%20por%20un%20sistema%20para%20mi%20empresa." target="_blank" rel="noopener">Escribir por WhatsApp</a>
                     <a class="ms-link ms-link-second" href="tel:+59899113906">Llamar</a>
                 </div>
                 <a class="ms-card ms-contact-card ms-reveal" href="https://www.linkedin.com/in/ramiroagm/" target="_blank" rel="noopener">
@@ -299,17 +302,10 @@
         </div>
     </section>
 
-    <footer class="ms-footer">
-        <div class="ms-container ms-footer-inner">
-            <span>© @DateTime.Now.Year Memito Software · Uruguay</span>
-            <span><a href="https://github.com/ramiroagm/TesterDemoRG" target="_blank" rel="noopener">GitHub</a> · <a href="#inicio">Volver arriba</a></span>
-        </div>
-    </footer>
+    <SiteFooter />
 
-    <a class="ms-whatsapp" href="https://wa.me/59899113906" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+    <a class="ms-whatsapp" href="https://wa.me/59899113906?text=Hola%2C%20quiero%20consultar%20por%20un%20sistema%20para%20mi%20empresa." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
         <span class="socicon socicon-whatsapp" aria-hidden="true"></span>
     </a>
 </div>
 
-<script src="src/js/landing.js"></script>
-<script src="src/js/easter-eggs.js"></script>

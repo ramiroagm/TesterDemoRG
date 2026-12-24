@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /unauthorized
+
+Sitemap: https://www.memitosoftware.com.uy/sitemap.xml

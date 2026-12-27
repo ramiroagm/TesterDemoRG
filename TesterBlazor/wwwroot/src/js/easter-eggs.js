@@ -18,7 +18,10 @@
         W: "#ffffff", // blanco
         G: "#9aa1ab", // gris
         Y: "#c8d24a", // ojo verde
-        B: "#7a4a22", // ojo marrón
+        B: "#8a4b1f", // ojo marrón
+        S: "#3a3b40", // hocico de Link
+        I: "#4a3a36", // interior de la oreja de Link
+        k: "#0b0b0c", // nariz de Link
         P: "#f28b9b", // lengua
         N: "#f2a0b0", // nariz de Emiliano
         O: "#e07a1f"  // naranja de la marca
@@ -32,39 +35,45 @@
         ".OOOOO.",
         ".OOOOO."
     ];
+    // Link de frente, sentado (el mismo pixel art de Patitas en Foco): negro con pecho blanco y ojos
+    // marrones; la oreja izquierda va parada y la derecha, caída hacia el costado.
     var LINK = [
-        "...........K....",
-        "..........KK....",
-        "..........KGK...",
-        "..KK.....KGGK...",
-        ".KKKK...KKGGK...",
-        ".KKKKKKKKKKKKK..",
-        "KKKKKKKWKKKKKKK.",
-        "KKKKKKKWKKKKKKK.",
-        "KKYYKKKWKKKBBKK.",
-        "KKKKKKWWWKKKKKK.",
-        "KKKKKWWWGGKKKKK.",
-        ".KKKWWKKKGGKKK..",
-        ".KKKWWWKGGGKKK..",
-        "..KKWWWWGGGKK...",
-        "...KKKWWGGKK....",
-        "....KKKKKKK.....",
-        "...KKKWWWKKK....",
-        "..KKKWWWWWKKK...",
-        "..KKKWWWWWKKK...",
-        "..KKKKWWWKKKK...",
-        "..KWWKKKKKWWK...",
-        "..KWWK...KWWK..."
+        "...KK.................",
+        "...KKK................",
+        "..KKIK................",
+        "..KIIKK...............",
+        ".KKIIIK...............",
+        ".KIIIIKK..............",
+        ".KIIIIKK..............",
+        ".KKIIIKKK.............",
+        "..KKIIKKKKKKKKKK......",
+        "..KKKKKKKKKKKKKKKKK...",
+        "..KKKKKKKKKKKKKKKKKKK.",
+        "..KKKKKKKKKKKKKKKIIKKK",
+        ".KKKKKKKKKKKKKKK.KIIKK",
+        ".KKKKBBKKKKKBBKKK.KKIK",
+        ".KKKKBWKKKKKBWKKK..KKK",
+        ".KKKKKKKKKKKKKKKK...KK",
+        "..KKKKKKKKKKKKKKK.....",
+        "..KKKKKKSSSKKKKK......",
+        "...KKKKSkkkSKKKK......",
+        "...KKKKSkkkSKKK.......",
+        "....KKKKSSSKKKK.......",
+        "....KKKKWWWKKK........",
+        ".....KKKWWWKK.........",
+        "....KKKKKWWKKKK.......",
+        "...KKKKKKWWKKKKK......",
+        "...KKKKKKWWWKKKK......"
     ];
     // Boca abierta con la lengua afuera
     var LINK_BARK = LINK.slice();
-    LINK_BARK[13] = "..KKWWKPPGGKK...";
-    LINK_BARK[14] = "...KKKWPPGKK....";
+    LINK_BARK[20] = "....KKKSPPPSKKK.......";
+    LINK_BARK[21] = "....KKKKPPPKKK........";
     var RUN_A = [
         "...............K....",
-        "..............KK.K..",
-        "..............KKKK..",
-        "K............KKYKKK.",
+        "..............KK....",
+        "..............KKKKK.",
+        "K............KKBKKK.",
         ".K...........KKKKKKK",
         ".KKKKKKKKKKKKWWKKK..",
         "..KKKKKKKKKKKWWWK...",
@@ -80,8 +89,8 @@
     ]);
     var SLEEP = [
         "...............K....",
-        "..............KK.K..",
-        "K............KKKKK..",
+        "..............KK....",
+        "K............KKKKKK.",
         ".K.......KKKKKKGKKK.",
         ".KKKKKKKKKKKKKKKKKKK",
         "..KKKKKKKKKKKWWKKKK.",
@@ -149,12 +158,12 @@
     // --- Estilos (los elementos se crean desde JS, fuera del CSS aislado del componente) ---
     var css = [
         ".ms-egg-svg{display:block;width:100%;height:auto;image-rendering:pixelated}",
-        ".ms-egg-dog{position:fixed;left:12%;bottom:0;z-index:130;width:96px;transform:translateY(110%);cursor:pointer;",
+        ".ms-egg-dog{position:fixed;left:12%;bottom:0;z-index:130;width:96px;transform:translateY(110%);visibility:hidden;cursor:pointer;",
         "  filter:drop-shadow(1px 0 0 rgba(255,255,255,.75)) drop-shadow(-1px 0 0 rgba(255,255,255,.75)) drop-shadow(0 -1px 0 rgba(255,255,255,.75))}",
         ".ms-egg-dog .ms-egg-bark{display:none}",
         ".ms-egg-dog.is-barking .ms-egg-idle{display:none}",
         ".ms-egg-dog.is-barking .ms-egg-bark{display:block}",
-        ".ms-egg-dog.is-jumping{animation:ms-egg-jump 2.6s cubic-bezier(.3,.7,.4,1) both}",
+        ".ms-egg-dog.is-jumping{visibility:visible;animation:ms-egg-jump 2.6s cubic-bezier(.3,.7,.4,1) both}",
         ".ms-egg-bubble{position:absolute;left:78%;bottom:92%;padding:6px 10px;border:3px solid #121519;background:#fff;color:#121519;",
         "  font:700 14px/1 'Courier New',monospace;white-space:nowrap;opacity:0;transform:scale(.6);transform-origin:0 100%;",
         "  transition:opacity .15s,transform .15s;box-shadow:3px 3px 0 #121519}",
@@ -163,9 +172,9 @@
         "@keyframes ms-egg-jump{0%{transform:translateY(110%)}",
         "  16%{transform:translateY(-24px)}24%{transform:translateY(0)}30%{transform:translateY(-8px)}36%{transform:translateY(0)}",
         "  72%{transform:translateY(0)}80%{transform:translateY(-18px)}100%{transform:translateY(110%)}}",
-        ".ms-egg-catpop{position:fixed;left:68%;bottom:0;z-index:130;width:84px;transform:translateY(110%);pointer-events:none;",
+        ".ms-egg-catpop{position:fixed;left:68%;bottom:0;z-index:130;width:84px;transform:translateY(110%);visibility:hidden;pointer-events:none;",
         "  filter:drop-shadow(1px 0 0 rgba(255,255,255,.75)) drop-shadow(-1px 0 0 rgba(255,255,255,.75)) drop-shadow(0 -1px 0 rgba(255,255,255,.75))}",
-        ".ms-egg-catpop.is-on{animation:ms-egg-jump 3s cubic-bezier(.3,.7,.4,1) both}",
+        ".ms-egg-catpop.is-on{visibility:visible;animation:ms-egg-jump 3s cubic-bezier(.3,.7,.4,1) both}",
         ".ms-egg-catpop .ms-egg-bubble{left:auto;right:78%;transform-origin:100% 100%}",
         ".ms-egg-catpop.is-talking .ms-egg-bubble{opacity:1;transform:none}",
         ".ms-egg-peek{position:fixed;left:50%;bottom:0;z-index:139;width:280px;height:14px;transform:translateX(-50%)}",

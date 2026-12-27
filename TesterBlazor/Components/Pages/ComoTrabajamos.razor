@@ -16,7 +16,8 @@
     <meta name="twitter:card" content="summary_large_image" />
 </HeadContent>
 
-<div class="ms-page" id="inicio">
+@* Sin navegación mejorada de Blazor: estas páginas cargan sus scripts (menú, animaciones, easter eggs) en cada carga completa. *@
+<div class="ms-page" id="inicio" data-enhance-nav="false">
     <SiteHeader Home="/" />
 
     <section class="ms-cv-hero">

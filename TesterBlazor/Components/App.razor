@@ -22,7 +22,10 @@
     <script src="lib/bootstrap/dist/js/popper.min.js"></script>
     <script src="lib/bootstrap/dist/js/bootstrap.js"></script>
     <script src="src/js/js-extra.js"></script>
-    <script src="_framework/blazor.web.js"></script>
+    @* Sin navegación mejorada: en las páginas estáticas Blazor reemplazaba el HTML (al tocar un enlace con #, al volver
+       atrás o al cambiar de página) sin volver a ejecutar sus scripts, y se perdían el menú del celular y los easter eggs. *@
+    <script src="_framework/blazor.web.js" autostart="false"></script>
+    <script>Blazor.start({ ssr: { disableDomPreservation: true } });</script>
 </body>
 
 </html>
